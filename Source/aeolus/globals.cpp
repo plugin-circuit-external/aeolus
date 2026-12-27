@@ -23,6 +23,10 @@ AEOLUS_NAMESPACE_BEGIN
 
 juce::File getCustomOrganConfigFile()
 {
+#if AEOLUS_NO_CUSTOM_ORGAN
+    return {};
+#endif
+
     const static String organConfigJSON{ "organ_config.json" };
 
     // Try current working directory first

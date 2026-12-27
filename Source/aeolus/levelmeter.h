@@ -39,6 +39,9 @@ public:
     float getPeakLevel() const noexcept { return _peak; }
     float getRMSLevel() const noexcept { return _rms; }
 
+    /// For an editor whose engine runs somewhere else.
+    void show(float peak) noexcept { _peak = peak; }
+
     void process(const juce::AudioBuffer<float>& buffer);
     void process(const juce::AudioBuffer<float>& buffer, int channel);
     void process(float* const buffer, int size);

@@ -55,6 +55,16 @@ public:
 
     void setIR(const juce::AudioBuffer<float>& ir);
 
+    /// The same in steps: beginIR(), then continueIR() until it returns true.
+    void beginIR(const juce::AudioBuffer<float>& ir);
+    bool continueIR();
+
+    /// Forgets the audio, but keeps the IR.
+    void reset();
+
+    /// Takes the levels over from the convolver that this one replaces.
+    void copyDryWet(const Convolver& other);
+
     void setDryWet(float dry, float wet, bool force = false);
     bool isAudible() const;
 

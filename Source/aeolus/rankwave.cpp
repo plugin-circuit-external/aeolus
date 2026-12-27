@@ -71,22 +71,18 @@ float Pipewave::getPipeFrequency() const noexcept
     return _freq * _model.getFn() / _model.getFd();
 }
 
-void Pipewave::prepateToPlay(float sampleRate)
-{
-    if (_wavetable.size() == 0 || _sampleRate != sampleRate || _needsToBeRebuilt.load()) {
-        _sampleRate = sampleRate;
-
-        genwave();
-    }
-}
-
 Pipewave::State Pipewave::trigger()
 {
     Pipewave::State state = {};
 
+    // Counted before the check: whoever wants to rebuild the pipe sets the flag before it looks at the counter.
+    ++_users;
+
     if (!_needsToBeRebuilt.load()) {
         state.pipewave = this;
         state.env = Pipewave::Attack;
+    } else {
+        --_users;
     }
 
     return state;
@@ -99,10 +95,8 @@ void Pipewave::release(Pipewave::State& state)
     state.env = Pipewave::Release;
 }
 
-void Pipewave::play(Pipewave::State& state, float* out)
+void Pipewave::play(Pipewave::State& state, float* out, Random& rnd)
 {
-    static Random rnd;
-
     jassert(out != nullptr);
     jassert(state.env != Pipewave::Idle);
     jassert(_attackStartPtr != nullptr);
@@ -236,12 +230,21 @@ void Pipewave::play(Pipewave::State& state, float* out)
     state.releasePtr = r;
 }
 
-void Pipewave::genwave()
+void Pipewave::Generator::start(Pipewave& pipe, float sampleRate)
 {
-#if ! TARGET_OS_IPHONE
-    thread_local
-#endif
-    static Random rnd;
+    pipe.beginGenwave(*this, sampleRate);
+}
+
+void Pipewave::Generator::step()
+{
+    if (_pipe != nullptr && _pipe->continueGenwave(*this))
+        _pipe = nullptr;
+}
+
+void Pipewave::beginGenwave(Generator& generator, float sampleRate)
+{
+    auto& rnd = generator._random;
+    _sampleRate = sampleRate;
 
     const float sampleRate_r = 1.0f / _sampleRate;
 
@@ -295,8 +298,9 @@ void Pipewave::genwave()
     int wavetableLength = _attackLength + _loopLength + _sampleStep * (SUB_FRAME_LENGTH + 4);
     _wavetable.resize(wavetableLength);
 
-    std::vector<float> arg(wavetableLength);
-    std::vector<float> att(wavetableLength);
+    auto& arg = generator._arg;
+    arg.assign(wavetableLength, 0.0f);
+    generator._att.assign(wavetableLength, 0.0f);
 
     _attackStartPtr = _wavetable.data();
     _loopStartPtr = _attackStartPtr + _attackLength;
@@ -329,10 +333,22 @@ void Pipewave::genwave()
         arg[i + _attackLength] = t - floorf(t + 0.5f);
     }
 
-    float v0 = math::exp2ap(0.1661f * _model.getNoteVolume(_note));
+    generator._pipe = this;
+    generator._f1 = f1;
+    generator._v0 = math::exp2ap(0.1661f * _model.getNoteVolume(_note));
+    generator._harmonic = 0;
+}
 
-    for (int h = 0; h < N_HARM; ++h) {
-        if ((h + 1) * f1 > 0.45f)
+bool Pipewave::continueGenwave(Generator& generator)
+{
+    auto& rnd = generator._random;
+    const auto& arg = generator._arg;
+    auto& att = generator._att;
+
+    while (generator._harmonic < N_HARM) {
+        const int h = generator._harmonic++;
+
+        if ((h + 1) * generator._f1 > 0.45f)
             break;
 
         float v = _model.getHarmonicLevel(h, _note);
@@ -340,8 +356,8 @@ void Pipewave::genwave()
         if (v < -80.0f)
             continue;
 
-        v = v0 * math::exp2ap(0.1661f * (v + _model.getHarmonicRandomisation(h, _note) * (2.0f * rnd.nextFloat() - 1.0f)));
-        k = (int)(_sampleRate * _model.getHarmonicAttack(h, _note) + 0.5f);
+        v = generator._v0 * math::exp2ap(0.1661f * (v + _model.getHarmonicRandomisation(h, _note) * (2.0f * rnd.nextFloat() - 1.0f)));
+        const int k = (int)(_sampleRate * _model.getHarmonicAttack(h, _note) + 0.5f);
 
         if (k > att.size())
             att.resize(k);
@@ -351,19 +367,22 @@ void Pipewave::genwave()
         for (int i = 0; i < _attackLength + _loopLength; ++i) {
             float t = arg[i] * (h + 1);
             t -= floorf(t);
-            m = v * sinf(MathConstants<float>::twoPi * t);
+            float m = v * sinf(MathConstants<float>::twoPi * t);
 
             if (i < k)
                 m *= att[i];
 
             _attackStartPtr[i] += m;
         }
+
+        return false;
     }
 
     for (int i = 0; i < _sampleStep * (SUB_FRAME_LENGTH + 4); ++i)
         _attackStartPtr[i + _attackLength + _loopLength] = _attackStartPtr[i + _attackLength];
 
     _needsToBeRebuilt = false;
+    return true;
 }
 
 void Pipewave::looplen(float f, float sampleRate, int lmax, int& aa, int& bb)
@@ -505,16 +524,48 @@ void Rankwave::retunePipes(const Scale& scale, float tuningFrequency)
     }
 }
 
-void Rankwave::prepareToPlay(float sampleRate)
+void Rankwave::want(bool drawn) noexcept
 {
-    int pipeSetIndex{ _pipeSetIndex.load() };
-    int nextPipeSetIndex{ (pipeSetIndex + 1) % (int)_pipes.size() };
+    const int wanted{ drawn ? 2 : 1 };
 
-    for (auto* pipe : _pipes[nextPipeSetIndex]) {
-        pipe->prepateToPlay(sampleRate);
+    if (_wanted.load() < wanted) {
+        _wanted = wanted;
+        EngineGlobal::getInstanceWithoutCreating()->requestPipes();
+    }
+}
+
+bool Rankwave::isReady(int note) noexcept
+{
+    const auto& pipes = _pipes[_pipeSetIndex.load()];
+    const int index = note - _noteMin;
+
+    if (!isPositiveAndBelow(index, pipes.size()))
+        return true; // There is none, nothing to wait for
+
+    if (!pipes.getUnchecked(index)->doesNeedToBeRebuilt())
+        return true;
+
+    _asked = index;
+    return false;
+}
+
+Pipewave* Rankwave::getPipeToBuild(bool ofNextSet, bool& someInUse)
+{
+    const auto& pipes = _pipes[ofNextSet ? 1 - _pipeSetIndex.load() : _pipeSetIndex.load()];
+
+    if (auto* pipe = pipes[_asked.exchange(-1)]; pipe != nullptr && pipe->doesNeedToBeRebuilt() && !pipe->isInUse())
+        return pipe;
+
+    for (auto* pipe : pipes) {
+        if (pipe->doesNeedToBeRebuilt()) {
+            if (!pipe->isInUse())
+                return pipe;
+
+            someInUse = true;
+        }
     }
 
-    _pipeSetIndex.store(nextPipeSetIndex);
+    return nullptr;
 }
 
 Pipewave::State Rankwave::trigger(int note)

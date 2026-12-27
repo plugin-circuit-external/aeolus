@@ -25,32 +25,6 @@ AEOLUS_NAMESPACE_BEGIN
 
 //==============================================================================
 
-class PrepareRankwaveJob : ThreadPoolJob
-{
-public:
-
-    PrepareRankwaveJob(Rankwave* rw, float sampleRate)
-        : ThreadPoolJob(rw->getStopName())
-        , _rankwave{rw}
-        , _sampleRate{sampleRate}
-
-    {
-    }
-
-    JobStatus runJob() override
-    {
-        _rankwave->prepareToPlay(_sampleRate);
-        return JobStatus::jobHasFinished;
-    }
-
-private:
-    Rankwave* _rankwave;
-    float _sampleRate;
-};
-
-
-//==============================================================================
-
 namespace settings {
 const static char* tuningFrequency = "tuningFrequency";
 const static char* tuningTemperament = "tuningTemperament";
@@ -82,7 +56,8 @@ EngineGlobal::EngineGlobal()
     loadRankwaves();
     loadIRs();
 
-    startTimer(100);
+    if (_mtsClient != nullptr)
+        startTimer(100);
 }
 
 EngineGlobal::~EngineGlobal()
@@ -173,26 +148,70 @@ void EngineGlobal::updateStops(float sampleRate)
 {
     _sampleRate = sampleRate;
 
-    ThreadPool threadPool;
-    std::atomic<int> done((int)_rankwaves.size());
-    WaitableEvent wait;
+    while (stepPipes() == Step::Worked) {}
+}
 
-    for (auto* rw : _rankwaves) {
-        threadPool.addJob([sampleRate, rw, &done, &wait]() {
-                rw->prepareToPlay(sampleRate);
-                done -= 1;
-                wait.signal();
-            });
+bool EngineGlobal::continueUpdatingStops(double milliseconds)
+{
+    const double end{ Time::getMillisecondCounterHiRes() + milliseconds };
+
+    do {
+        const auto step{ stepPipes() };
+
+        if (step != Step::Worked)
+            return step == Step::Waiting;
+    } while (Time::getMillisecondCounterHiRes() < end);
+
+    return true;
+}
+
+Pipewave* EngineGlobal::findPipeToBuild(bool ofNextSet, bool& someInUse)
+{
+    for (int wanted = 2; wanted > 0; --wanted) {
+        for (auto* rw : _rankwaves) {
+            if (rw->getWanted() == wanted) {
+                if (auto* pipe = rw->getPipeToBuild(ofNextSet, someInUse))
+                    return pipe;
+            }
+        }
     }
 
-    while (done.load() > 0)
-        wait.wait();
+    return nullptr;
+}
 
-/*
-    // Single-thread equivalent
-    for (auto* rw : _rankwaves)
-        rw->prepareToPlay(sampleRate);
-*/
+EngineGlobal::Step EngineGlobal::stepPipes()
+{
+    if (_generator.isRunning()) {
+        _generator.step();
+        return Step::Worked;
+    }
+
+    // Reset first: what is requested from now on is found in the next round.
+    if (!_pipesRequested.exchange(false))
+        return Step::Finished;
+
+    bool someInUse{ false };
+
+    if (auto* pipe = findPipeToBuild(_retuning, someInUse)) {
+        _pipesRequested = true;
+        _generator.start(*pipe, _sampleRate);
+        return Step::Worked;
+    }
+
+    if (someInUse) {
+        // Voices of an earlier tuning end with the next block.
+        _pipesRequested = true;
+        return Step::Waiting;
+    }
+
+    if (_retuning) {
+        _retuning = false;
+
+        for (auto* rw : _rankwaves)
+            rw->switchToNextSet();
+    }
+
+    return Step::Finished;
 }
 
 bool EngineGlobal::isConnectedToMTSMaster()
@@ -249,6 +268,8 @@ void EngineGlobal::setUIScalingFactor(float f)
 
 void EngineGlobal::rebuildRankwaves()
 {
+    _generator.cancel();
+
     // Prepare all the rankwaves to be retuned
     for (auto* rw : _rankwaves) {
         rw->retunePipes(_scale, _tuningFrequency);
@@ -258,7 +279,24 @@ void EngineGlobal::rebuildRankwaves()
     //       However, switching tuning very fast (while keeping the voice sustained)
     //       may result in voice to be killed.
 
-    updateStops(_sampleRate);
+    //       The new set takes over when it is complete.
+
+    _retuning = true;
+    requestPipes();
+}
+
+void EngineGlobal::restoreTuning(float frequency, int scaleType)
+{
+    if (!(frequency >= TUNING_FREQUENCY_MIN && frequency <= TUNING_FREQUENCY_MAX)
+        || scaleType < (int)Scale::First || scaleType >= (int)Scale::Total)
+        return;
+
+    if (_tuningFrequency == frequency && (int)_scale.getType() == scaleType)
+        return;
+
+    _tuningFrequency = frequency;
+    _scale.setType(static_cast<Scale::Type>(scaleType));
+    rebuildRankwaves();
 }
 
 void EngineGlobal::loadRankwaves()
@@ -392,6 +430,10 @@ void EngineGlobal::loadIRs()
     _longestIRLength = dsp::Convolver::BlockSize;
 
     for (auto& ir : _irs) {
+        // An editor of its own only needs the names
+        if (ir.size == 0)
+            continue;
+
         std::unique_ptr<InputStream> stream = std::make_unique<MemoryInputStream>(ir.data, ir.size, false);
         std::unique_ptr<AudioFormatReader> reader{manager.createReaderFor(std::move(stream))};
         ir.waveform.setSize(reader->numChannels, (int)reader->lengthInSamples);
@@ -450,7 +492,6 @@ Engine::Engine()
     , _tremulantPhase{0.0f}
     , _convolver{}
     , _selectedIR{0}
-    , _irSwitchEvents{}
     , _reverbTailCounter{0}
     , _interpolator{1.0f, N_OUTPUT_CHANNELS}
     , _midiKeyboardState{}
@@ -464,9 +505,19 @@ Engine::Engine()
     _sequencer = std::make_unique<Sequencer>(*this, SEQUENCER_N_STEPS);
 }
 
+Engine::~Engine()
+{
+    delete _nextConvolver.load();
+    delete _oldConvolver.load();
+}
+
 void Engine::prepareToPlay(float sampleRate, int frameSize)
 {
     ignoreUnused(frameSize);
+
+    // Voices of an earlier tuning would keep their pipes from being generated.
+    for (auto* division : _divisions)
+        division->reset();
 
     // Make sure the stops wavetable is updated.
     auto* g = EngineGlobal::getInstance();
@@ -477,54 +528,131 @@ void Engine::prepareToPlay(float sampleRate, int frameSize)
     _limiterSpec.release = 1.0f / sampleRate;
     _limiterSpec.sustain = std::max(0, int(sampleRate * 0.5f));
 
+    // Audio doesn't run now, so the reverb can be replaced at once.
+    delete _oldConvolver.exchange(nullptr);
+    takeNextConvolver();
+    delete _oldConvolver.exchange(nullptr);
+    _convolverInPreparation.reset();
+    _irInPreparation = -1;
+
+    if (const int num{ _selectedIR }; _loadedIR != num) {
+        _convolver = createConvolver(num);
+        _convolver->setIR(g->getIRs()[num].waveform);
+        _loadedIR = num;
+    }
+
+    _convolver->setDryWet(1.0f, 0.25f, true);
+
+    _interpolator.setRatio(SAMPLE_RATE_F / sampleRate); // 44100 / sampleRate
+    _sampleRate = sampleRate;
+
+    reset();
+}
+
+void Engine::reset()
+{
+    NoteEvent event;
+    while (_pendingNoteEvents.receive(event)) {}
+
+    for (auto& key : _heldKeys)
+        key = 0;
+
+    for (auto* division : _divisions)
+        division->reset();
+
     for (auto& state : _limiterState)
         dsp::Limiter::resetState(_limiterSpec, state);
 
-    // Select the first IR for reverb by default
-    setReverbIR(_selectedIR);
-    _convolver.setDryWet(1.0f, 0.25f, true);
-
-    _interpolator.setRatio(SAMPLE_RATE_F / sampleRate); // 44100 / sampleRate
+    _stopControlMode.reset();
     _interpolator.reset();
+    _remainedSamples = 0;
+    _tremulantPhase = 0.0f;
 
-    _sampleRate = sampleRate;
+    if (_convolver != nullptr) {
+        _convolver->reset();
+        _reverbTailCounter = _convolver->length();
+    }
 }
 
-void Engine::setReverbIR(int num)
+static int getConvolverLength(const EngineGlobal::IR& ir)
 {
-    auto* g = EngineGlobal::getInstance();
-    const auto& irs = g->getIRs();
+    return int(ir.waveform.getNumSamples() / dsp::Convolver::BlockSize + 1) * dsp::Convolver::BlockSize;
+}
 
-    if (num >= 0 && num < irs.size()) {
-        const auto& ir = irs[num];
-        _convolver.setLength(int(ir.waveform.getNumSamples() / dsp::Convolver::BlockSize + 1) * dsp::Convolver::BlockSize);
-        _convolver.prepareToPlay(SAMPLE_RATE_F, SUB_FRAME_LENGTH); // these parameters are irrelevant
-        _convolver.setZeroDelay(ir.zeroDelay);
-        _convolver.setIR(ir.waveform);
+std::unique_ptr<dsp::Convolver> Engine::createConvolver(int num) const
+{
+    const auto& ir = EngineGlobal::getInstance()->getIRs()[num];
 
-        _reverbTailCounter = _convolver.length();
-
-        _selectedIR = num;
-    }
+    auto convolver = std::make_unique<dsp::Convolver>();
+    convolver->setLength(getConvolverLength(ir));
+    convolver->prepareToPlay(SAMPLE_RATE_F, SUB_FRAME_LENGTH); // these parameters are irrelevant
+    convolver->setZeroDelay(ir.zeroDelay);
+    return convolver;
 }
 
 void Engine::postReverbIR(int num)
 {
-    // Anticipate the IR change that will happen later.
-    // This is required for the UI to be updated correctly.
-    _selectedIR = num;
+    // The change will happen later, but the UI shows it already.
+    if (isPositiveAndBelow(num, EngineGlobal::getInstance()->getIRs().size()))
+        _selectedIR = num;
+}
 
-    _irSwitchEvents.send({num});
+void Engine::continueReverbIR(double milliseconds)
+{
+    delete _oldConvolver.exchange(nullptr);
+
+    const int num{ _selectedIR };
+
+    // Before the first prepareToPlay() there is nothing to replace.
+    if (_loadedIR < 0 || _loadedIR == num) {
+        _convolverInPreparation.reset();
+        _irInPreparation = -1;
+        return;
+    }
+
+    // The audio thread has not taken the last one yet.
+    if (_nextConvolver.load() != nullptr)
+        return;
+
+    const double end{ Time::getMillisecondCounterHiRes() + milliseconds };
+
+    if (_irInPreparation != num) {
+        _convolverInPreparation = createConvolver(num);
+        _convolverInPreparation->beginIR(EngineGlobal::getInstance()->getIRs()[num].waveform);
+        _irInPreparation = num;
+    }
+
+    while (!_convolverInPreparation->continueIR()) {
+        if (Time::getMillisecondCounterHiRes() >= end)
+            return;
+    }
+
+    _irInPreparation = -1;
+    _loadedIR = num;
+    _nextConvolver = _convolverInPreparation.release();
+}
+
+void Engine::takeNextConvolver()
+{
+    // The last one must have been deleted, the audio thread can't do it.
+    if (_nextConvolver.load() == nullptr || _oldConvolver.load() != nullptr)
+        return;
+
+    std::unique_ptr<dsp::Convolver> next{ _nextConvolver.exchange(nullptr) };
+    next->copyDryWet(*_convolver);
+    _convolver.swap(next);
+    _reverbTailCounter = _convolver->length();
+    _oldConvolver = next.release();
 }
 
 float Engine::getReverbLengthInSeconds() const
 {
-    return float(_convolver.length()) * SAMPLE_RATE_R;
+    return float(getConvolverLength(EngineGlobal::getInstance()->getIRs()[_selectedIR])) * SAMPLE_RATE_R;
 }
 
 void Engine::setReverbWet(float v)
 {
-    _convolver.setDryWet(1.0f, v);
+    _convolver->setDryWet(1.0f, v);
 }
 
 void Engine::setVolume(float v)
@@ -551,7 +679,7 @@ void Engine::process(float* outL, float* outR, int numFrames, bool isNonRealtime
     float* origOutR = outR;
     int origNumFrames = numFrames;
 
-    processPendingIRSwitchEvents();
+    takeNextConvolver();
     processPendingNoteEvents();
 
     bool wasAudioGenerated = false;
@@ -589,13 +717,13 @@ void Engine::process(float* outL, float* outR, int numFrames, bool isNonRealtime
     // When there is no audio generated we let the reverb tail to
     // sound and stop the reverb processing to avoid convolving with silence.
     if (wasAudioGenerated)
-        _reverbTailCounter = _convolver.length();
+        _reverbTailCounter = _convolver->length();
     else
         _reverbTailCounter = jmax(0, _reverbTailCounter - origNumFrames);
 
-    if (_reverbTailCounter > 0 && _convolver.isAudible()) {
-        _convolver.setNonRealtime(isNonRealtime);
-        _convolver.process(origOutL, origOutR, origOutL, origOutR, origNumFrames);
+    if (_reverbTailCounter > 0 && _convolver->isAudible()) {
+        _convolver->setNonRealtime(isNonRealtime);
+        _convolver->process(origOutL, origOutR, origOutL, origOutR, origNumFrames);
     }
 
     applyVolume(origOutL, origOutR, origNumFrames);
@@ -617,7 +745,7 @@ void Engine::process(AudioBuffer<float>& out, bool isNonRealtime)
     const int numChannels = out.getNumChannels();
     int numFrames = out.getNumSamples();
 
-    processPendingIRSwitchEvents();
+    takeNextConvolver();
     processPendingNoteEvents();
 
     bool wasAudioGenerated = false;
@@ -676,9 +804,18 @@ void Engine::processMIDIMessage(const MidiMessage& message)
         for (auto* division : _divisions)
             division->handleControlMessage(message);
     } else if (message.isNoteOnOrOff()) {
-        // Notes on/off
-        _midiKeyboardState.processNextMidiEvent(message);
-        return;
+        // Notes on/off. A note off only counts if the key was held on its channel.
+        const int note{ message.getNoteNumber() };
+        const int channelBit{ 1 << (message.getChannel() - 1) };
+        const int held{ _heldKeys[note].load(std::memory_order_relaxed) };
+
+        if (message.isNoteOn()) {
+            _heldKeys[note].store(uint16_t(held | channelBit), std::memory_order_relaxed);
+            noteOn(note, message.getChannel());
+        } else if ((held & channelBit) != 0) {
+            _heldKeys[note].store(uint16_t(held & ~channelBit), std::memory_order_relaxed);
+            noteOff(note, message.getChannel());
+        }
     }
 }
 
@@ -729,7 +866,8 @@ void Engine::allNotesOff()
     for (auto* division : _divisions)
         division->allNotesOff();
 
-    _midiKeyboardState.allNotesOff(0);
+    for (auto& key : _heldKeys)
+        key.store(0, std::memory_order_relaxed);
 }
 
 Range<int> Engine::getMidiKeyboardRange() const
@@ -811,7 +949,7 @@ void Engine::setPersistentState(const var& state)
             if (ch == 0)
                 setMIDIControlChannelsMask((1 << 16) - 1);
             else
-                setMIDIControlChannelsMask(1 << (ch - 1));
+                setMIDIControlChannelsMask(midi::channelToMask(jlimit(1, 16, ch)));
         } else {
             setMIDIControlChannelsMask(obj->getProperty("midi_ctrl_channels_mask"));
         }
@@ -821,20 +959,13 @@ void Engine::setPersistentState(const var& state)
             if (ch == 0)
                 setMIDISwellChannelsMask((1 << 16) - 1);
             else
-                setMIDISwellChannelsMask(1 << (ch - 1));
+                setMIDISwellChannelsMask(midi::channelToMask(jlimit(1, 16, ch)));
         } else {
             setMIDISwellChannelsMask(obj->getProperty("midi_swell_channels_mask"));
         }
 
         // Restore the IR
-        int irNum = obj->getProperty("ir");
-
-        if (MessageManager::getInstance()->isThisTheMessageThread())
-            postReverbIR(irNum);
-        else
-            setReverbIR(irNum);
-
-        postReverbIR(irNum);
+        postReverbIR(obj->getProperty("ir"));
 
         // Restore the sequencer
         _sequencer->setPersistentState(obj->getProperty("sequencer"));
@@ -949,6 +1080,11 @@ bool Engine::processSubFrame()
 
     bool wasAudioGenerated = false;
 
+    // From the pedal up: a division needs the keys of those that are linked to it. A step later
+    // it would have released the notes that they had just started.
+    for (int i = _divisions.size(); --i >= 0;)
+        _divisions.getUnchecked(i)->updateAggregatedKeysState();
+
     for (auto* division : _divisions) {
 
         _divisionFrameBuffer.clear();
@@ -986,20 +1122,6 @@ void Engine::processPendingNoteEvents()
             noteOn(event.note, event.midiChannel);
         else
             noteOff(event.note, event.midiChannel);
-    }
-}
-
-void Engine::processPendingIRSwitchEvents()
-{
-    IRSwithEvent event;
-    bool received = false;
-
-    while (_irSwitchEvents.receive(event)) {
-        received = true;
-    }
-
-    if (received) {
-        setReverbIR(event.num);
     }
 }
 
@@ -1113,6 +1235,10 @@ void Engine::processStopControlMessage()
     auto* division{ _divisions.getUnchecked(_stopControlGroup) };
 
     const auto mode{ *_stopControlMode };
+
+    // A division has fewer stops than the message has numbers.
+    if (mode != StopControlMode::Disabled && !juce::isPositiveAndBelow(_stopControlButton, division->getStopsCount()))
+        return;
 
     switch (mode) {
         case StopControlMode::Disabled:

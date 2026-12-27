@@ -25,11 +25,14 @@ using namespace juce;
 
 namespace dsp {
 
+/// A period of the lowest frequency: 3.3 Hz, see Voice.
+constexpr static size_t RESONATOR_LENGTH = 16384;
+
 Chiff::Chiff()
     : _noiseEnvelope{}
     , _envelope{}
     , _envelopeTrigger{0.01f, 0.1f, 0.1f, 0.05f}
-    , _pipeResonator{SAMPLE_RATE}
+    , _pipeResonator{}
     , _pipeDelay{0.0f}
     , _lpSpec{}
     , _lpState{}
@@ -67,9 +70,15 @@ void Chiff::setGain(float v)
     _gain = v;
 }
 
+void Chiff::reserve()
+{
+    _pipeResonator.reserve(RESONATOR_LENGTH);
+}
+
 void Chiff::setFrequency(float f)
 {
-    _pipeDelay = SAMPLE_RATE / f;
+    _pipeDelay = jmin((float)(RESONATOR_LENGTH - 2), SAMPLE_RATE / f);
+    _pipeResonator.resize((size_t)_pipeDelay + 2); // Not longer than needed, it has to be cleared
     _lpSpec.freq = jmin(0.45f * SAMPLE_RATE, f * 4.0f);
 }
 
@@ -102,10 +111,8 @@ bool Chiff::isActive() const noexcept
     return _envelope.state() != Envelope::Off;
 }
 
-void Chiff::process(float* out, int numFrames)
+void Chiff::process(float* out, int numFrames, Random& rnd)
 {
-    static Random rnd;
-
     if (!isActive())
         return;
 

@@ -116,6 +116,7 @@ private:
     ui::MidiChannelsComponent _midiSwellChannels;
 
     float _uiScalingPercent{};
+    int _shownReverbIR{ -1 };   ///< Not from the box, which reports its changes later.
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AeolusAudioProcessorEditor)
 };

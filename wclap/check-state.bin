@@ -1,0 +1,3229 @@
+{
+  "midi_ctrl_channels_mask": 65535,
+  "midi_swell_channels_mask": 65535,
+  "ir": 0,
+  "divisions": [
+    {
+      "midi_channels_mask": 65535,
+      "tremulant_enabled": false,
+      "stops": [
+        {
+          "name": "Open Diapason\n8",
+          "enabled": false
+        },
+        {
+          "name": "Stopt Diapason\n8",
+          "enabled": false
+        },
+        {
+          "name": "Claribel\n8",
+          "enabled": false
+        },
+        {
+          "name": "Suabile\n8",
+          "enabled": false
+        },
+        {
+          "name": "Celeste\n8",
+          "enabled": false
+        },
+        {
+          "name": "Violin\n8",
+          "enabled": false
+        },
+        {
+          "name": "Principal\n4",
+          "enabled": false
+        },
+        {
+          "name": "Flute Dolce\n4",
+          "enabled": false
+        },
+        {
+          "name": "Fifteenth\n2",
+          "enabled": false
+        },
+        {
+          "name": "Mixture\nV",
+          "enabled": false
+        },
+        {
+          "name": "Bassoon\n16",
+          "enabled": false
+        },
+        {
+          "name": "Cornopean\n8",
+          "enabled": false
+        },
+        {
+          "name": "Oboe\n8",
+          "enabled": false
+        },
+        {
+          "name": "Vox Humana\n8",
+          "enabled": false
+        },
+        {
+          "name": "Trumpet\n4",
+          "enabled": false
+        }
+      ],
+      "links": []
+    },
+    {
+      "midi_channels_mask": 65535,
+      "tremulant_enabled": false,
+      "stops": [
+        {
+          "name": "Open Diapason\n8",
+          "enabled": false
+        },
+        {
+          "name": "Quintadena\n8",
+          "enabled": false
+        },
+        {
+          "name": "Gemshorn\n8",
+          "enabled": true
+        },
+        {
+          "name": "Chimney Flute\n8",
+          "enabled": false
+        },
+        {
+          "name": "Principal\n4",
+          "enabled": false
+        },
+        {
+          "name": "Rohr Flute\n4",
+          "enabled": false
+        },
+        {
+          "name": "Nazard\n2 2/3",
+          "enabled": false
+        },
+        {
+          "name": "Fifteenth\n2",
+          "enabled": false
+        },
+        {
+          "name": "Spitz Flute\n2",
+          "enabled": false
+        },
+        {
+          "name": "Tierce\n1 3/5",
+          "enabled": false
+        },
+        {
+          "name": "Larigot\n1 1/3",
+          "enabled": false
+        },
+        {
+          "name": "Sifflet\n1",
+          "enabled": false
+        },
+        {
+          "name": "Cymbel\nVII",
+          "enabled": false
+        },
+        {
+          "name": "Cromorne\n8",
+          "enabled": false
+        }
+      ],
+      "links": [
+        {
+          "division": "Manual III",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "midi_channels_mask": 65535,
+      "tremulant_enabled": false,
+      "stops": [
+        {
+          "name": "Double Open Diapason\n16",
+          "enabled": true
+        },
+        {
+          "name": "Open Diapason\n8",
+          "enabled": true
+        },
+        {
+          "name": "Harmonic\nFlute 8",
+          "enabled": false
+        },
+        {
+          "name": "Principal\n4",
+          "enabled": false
+        },
+        {
+          "name": "Flute\n4",
+          "enabled": false
+        },
+        {
+          "name": "Twelfth\n2 2/3",
+          "enabled": false
+        },
+        {
+          "name": "Fifteenth\n2",
+          "enabled": false
+        },
+        {
+          "name": "Sesquialtera\nII",
+          "enabled": false
+        },
+        {
+          "name": "Mixture\nIII",
+          "enabled": false
+        },
+        {
+          "name": "Fourniture\nIV",
+          "enabled": false
+        },
+        {
+          "name": "Cornet\nV",
+          "enabled": false
+        },
+        {
+          "name": "Trumpet\n8",
+          "enabled": false
+        },
+        {
+          "name": "Trumpet\n4",
+          "enabled": false
+        }
+      ],
+      "links": [
+        {
+          "division": "Manual II",
+          "enabled": false
+        },
+        {
+          "division": "Manual III",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "midi_channels_mask": 65535,
+      "tremulant_enabled": false,
+      "stops": [
+        {
+          "name": "Open Diapason\n16",
+          "enabled": false
+        },
+        {
+          "name": "Bourdon\n16",
+          "enabled": true
+        },
+        {
+          "name": "Principal\n8",
+          "enabled": false
+        },
+        {
+          "name": "Violoncell\n8",
+          "enabled": false
+        },
+        {
+          "name": "Flute\n8",
+          "enabled": false
+        },
+        {
+          "name": "Twelfth\n5 1/3",
+          "enabled": false
+        },
+        {
+          "name": "Fifteenth\n4",
+          "enabled": false
+        },
+        {
+          "name": "Mixture\nIV",
+          "enabled": false
+        },
+        {
+          "name": "Bombarde\n32",
+          "enabled": false
+        },
+        {
+          "name": "Trombone\n16",
+          "enabled": false
+        },
+        {
+          "name": "Bassoon\n16",
+          "enabled": false
+        },
+        {
+          "name": "Trumpet\n8",
+          "enabled": false
+        }
+      ],
+      "links": [
+        {
+          "division": "Manual I",
+          "enabled": false
+        },
+        {
+          "division": "Manual II",
+          "enabled": false
+        },
+        {
+          "division": "Manual III",
+          "enabled": false
+        }
+      ]
+    }
+  ],
+  "sequencer": {
+    "steps": [
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "divisions": [
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": []
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false
+            ]
+          },
+          {
+            "stops": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "tremulant": false,
+            "links": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      }
+    ],
+    "current_step": 0,
+    "dirty": true
+  },
+  "parameters": [
+    {
+      "id": "reverb_wet",
+      "value": 0.25
+    },
+    {
+      "id": "volume",
+      "value": 0.5
+    },
+    {
+      "id": "limiter",
+      "value": 0.0
+    },
+    {
+      "id": "gain_0",
+      "value": 0.5
+    },
+    {
+      "id": "gain_1",
+      "value": 0.5
+    },
+    {
+      "id": "gain_2",
+      "value": 0.5
+    },
+    {
+      "id": "gain_3",
+      "value": 0.5
+    }
+  ],
+  "tuning_frequency": 440.0,
+  "tuning_scale": 5,
+  "ui_scaling": 100.0
+}

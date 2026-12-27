@@ -24,12 +24,15 @@ using namespace juce;
 
 AEOLUS_NAMESPACE_BEGIN
 
+/// Half a period of the lowest frequency that Pipewave::getPipeFrequency() returns: 3.3 Hz for 32' with A at 350 Hz.
+constexpr static size_t VOICE_DELAY_LENGTH = 8192;
+
 Voice::Voice(Engine& engine)
     : _engine(engine)
     , _state{}
     , _stopIndex{-1}
     , _buffer{0}
-    , _delayLine{SAMPLE_RATE}
+    , _delayLine{}
     , _delay{0}
     , _chiff{}
     , _panPosition{0.0f}
@@ -41,13 +44,15 @@ void Voice::trigger(const Pipewave::State& state)
 {
     jassert(_state.isIdle());
     _state = state;
+    _usesPipe = true;
 
     // Chiff
     const auto freq = _state.pipewave->getPipeFrequency();
     const auto dt = 1.0f / freq;
 
     // Delay pipe harmonic signal so that chiff noise builds up first
-    _delay = (int) jmin((float)_delayLine.size(), 0.5f * dt * SAMPLE_RATE_F);
+    _delay = (int) jmin((float)(VOICE_DELAY_LENGTH - 1), 0.5f * dt * SAMPLE_RATE_F);
+    _delayLine.resize((size_t)_delay + 1); // Not longer than needed, it has to be cleared
 
     _chiff.setAttack(5.0f * dt);
     _chiff.setDecay(100.0f * dt);
@@ -91,8 +96,24 @@ void Voice::release()
     _chiff.release();
 }
 
+void Voice::leavePipe()
+{
+    if (_usesPipe) {
+        _usesPipe = false;
+        _state.leave();
+    }
+}
+
+void Voice::reserve()
+{
+    _delayLine.reserve(VOICE_DELAY_LENGTH);
+    _chiff.reserve();
+    _spatialSource.reserve();
+}
+
 void Voice::reset()
 {
+    leavePipe();
     _state.reset();
     _stopIndex = -1;
 
@@ -119,7 +140,10 @@ void Voice::process(float* outL, float* outR)
 
     } else {
         auto* pipe = _state.pipewave;
-        pipe->play(_state, _buffer);
+        pipe->play(_state, _buffer, _engine.getPipeRandom());
+
+        if (_state.env == Pipewave::Over)
+            leavePipe();
 
         for (int i = 0; i < SUB_FRAME_LENGTH; ++i) {
             _delayLine.write(_buffer[i]);
@@ -127,7 +151,7 @@ void Voice::process(float* outL, float* outR)
         }
     }
 
-    _chiff.process(_buffer, SUB_FRAME_LENGTH);
+    _chiff.process(_buffer, SUB_FRAME_LENGTH, _engine.getChiffRandom());
 
     // Spatial modellig is only applied on stereo voice output
     if (outL != outR) {
@@ -176,8 +200,16 @@ VoicePool::VoicePool(Engine& engine, int maxVoices)
     , _idleVoices{}
     , _voiceCount{0}
 {
-    for (auto& voice : _voices)
+    for (auto& voice : _voices) {
+        voice.reserve();
         _idleVoices.append(&voice);
+    }
+}
+
+VoicePool::~VoicePool()
+{
+    for (auto& voice : _voices)
+        voice.reset();
 }
 
 Voice* VoicePool::trigger(const Pipewave::State& state)
@@ -191,6 +223,8 @@ Voice* VoicePool::trigger(const Pipewave::State& state)
     }
 
     // No more voices.
+    Pipewave::State unused{ state };
+    unused.leave();
     return nullptr;
 }
 

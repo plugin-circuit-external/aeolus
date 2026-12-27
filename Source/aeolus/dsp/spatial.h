@@ -78,6 +78,9 @@ public:
 
     void recalculate();
 
+    /// So that recalculate() doesn't allocate for sources up to 30 m away.
+    void reserve() { _delayLine.reserve((size_t)(30.0f / 330.0f * _sampleRate)); }
+
     size_t getPostFxSamplesCount() const { return _delayLine.size(); }
 
 private:

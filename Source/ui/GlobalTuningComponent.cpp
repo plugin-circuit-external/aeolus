@@ -60,7 +60,9 @@ GlobalTuningComponent::GlobalTuningComponent()
     }
     _scaleComboBox.setSelectedId(g->getScale().getType() + 1);
 
+#if !AEOLUS_NO_MTS
     addAndMakeVisible(_useMTSButton);
+#endif
 
     _useMTSButton.onClick = [this] {
         // We only update the visuals, but don't change the global state here

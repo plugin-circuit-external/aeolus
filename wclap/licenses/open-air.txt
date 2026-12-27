@@ -1,0 +1,15 @@
+The impulse responses come from the OpenAIR Library, www.openairlib.net (openair.hosted.york.ac.uk), Audiolab, University of York.
+They are licensed under the Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/
+
+1st Baptist Church, Nashville (balcony):  Adam Townsell
+Elveden Hall, Suffolk, England:           Matt Rogalsky
+Lady Chapel, St Albans Cathedral:         M. Gorzel, G. Kearney, A. Foteinou, S. Hoare, S. Shelley, Audiolab, University of York
+R1 Nuclear Reactor Hall:                  Damian T. Murphy, Audiolab, University of York
+St Andrew's Church:                       Damian T. Murphy, Audiolab, University of York
+St George's Episcopal Church:             Adam Townsell
+St Laurentius Church, Molenbeek:          www.openairlib.net
+York Guildhall Council Chamber:           Oliver McIntyre, Benjamin Tsui, Elizabeth Wilson, Audiolab, University of York
+York Minster:                             Damian T. Murphy, Audiolab, University of York
+York University Sports Centre:            A. Foteinou, S. Shelley, Audiolab, University of York
+
+Changed by the author of the Aeolus plugin: cut, and converted to 44.1 kHz and 16 bit.

@@ -40,6 +40,7 @@ public:
     Parameters& getParametersContainer() noexcept { return _parameters; }
 
     void panic() noexcept { _panicRequest = true; }
+    bool takePanicRequest() noexcept { return _panicRequest.exchange(false); }
 
     //==============================================================================
     // aeolus::EngineGlobal::ProcessorProxy
@@ -51,6 +52,11 @@ public:
     //==============================================================================
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
+    void reset() override { _engine.reset(); }
+
+    /// Work that the audio thread leaves to the main thread: generating pipes and reverbs. For about the given time.
+    void continueOnMainThread(double milliseconds);
+    bool needsMainThread() const noexcept;
 
    #ifndef JucePlugin_PreferredChannelConfigurations
     bool canAddBus(bool isInput) const override;
@@ -89,6 +95,12 @@ public:
     float getProcessLoad() const noexcept { return _processLoad; }
     int getActiveVoiceCount() const noexcept { return (int) _engine.getVoiceCount(); }
 
+    /// Counts the blocks.
+    uint32_t getBlockCount() const noexcept { return _blockCount; }
+
+    /// For an editor whose engine runs somewhere else.
+    void showProcessLoad(float load) noexcept { _processLoad = load; }
+
     // juce::MidiKeyboardState::Listener
     void handleNoteOn(juce::MidiKeyboardState* source, int midiChannel, int midiNoteNumber, float velocity) override;
     void handleNoteOff(juce::MidiKeyboardState* source, int midiChannel, int midiNoteNumber, float velocity) override;
@@ -103,6 +115,7 @@ private:
 
     std::atomic<float> _processLoad;
     std::atomic<bool> _panicRequest;
+    std::atomic<uint32_t> _blockCount{ 0 };
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AeolusAudioProcessor)

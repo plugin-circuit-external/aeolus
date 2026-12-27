@@ -1,0 +1,10 @@
+The pipe models (.ae0) come from "stops", a package for Aeolus by Fons Adriaensen, https://kokkinizita.linuxaudio.org/linuxaudio/aeolus/
+Copyright (C) 2004 Silent Pipes AG
+Copyright (C) 2004 Matthias Nagorni
+Copyright (C) 2005-2007 Fons Adriaensen
+With pipes by Nathan Hurst and pipes based on samples by Reiner Janke. Some were changed by the author of the Aeolus plugin.
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the
+Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+In this bundle version 3 applies. Its text is in the file LICENSE.

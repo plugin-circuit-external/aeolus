@@ -27,8 +27,6 @@ const static Colour backgroundColour(20, 20, 20);
 const static Colour meterColour(60, 255, 200);
 const static Colour peakColour(255, 45, 20);
 
-constexpr float smoothFactor = 0.95f;
-
 
 LevelIndicator::LevelIndicator(aeolus::LevelMeter& meter, Orientation orientation)
     : Component{}
@@ -59,16 +57,10 @@ void LevelIndicator::paint(Graphics& g)
 
 void LevelIndicator::timerCallback()
 {
-    const float lvl = _levelMeter.getPeakLevel();
-
-    if (lvl > _peakLevel)
+    if (const float lvl = _levelMeter.getPeakLevel(); _peakLevel != lvl) {
         _peakLevel = lvl;
-    else
-        _peakLevel = smoothFactor * _peakLevel + (1.0f - smoothFactor) * lvl;
-
-    _peakLevel = _levelMeter.getPeakLevel();
-
-    repaint();
+        repaint();
+    }
 }
 
 void LevelIndicator::paintHorizontal(Graphics& g)

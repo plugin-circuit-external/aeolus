@@ -89,6 +89,8 @@ void Division::initFromVar(const var& v)
                 if (!stop.getZones().empty())
                     _stops.push_back(stop);
             }
+
+            _voicedNotes.resize(_stops.size());
         }
     }
 }
@@ -120,7 +122,7 @@ var Division::getPersistentState() const
         for (const auto& link : _linkedDivisions) {
             auto* linkObj = new DynamicObject();
             linkObj->setProperty("division", link.division->getName());
-            linkObj->setProperty("enabled", link.enabled);
+            linkObj->setProperty("enabled", (bool)link.enabled);
 
             links.add(var{linkObj});
         }
@@ -142,7 +144,7 @@ void Division::setPersistentState(const juce::var& v)
             if (channel == 0)
                 setMIDIChannelsMask((1 << 16) - 1); // Select all MIDI channels
             else
-                setMIDIChannelsMask(1 << (channel - 1));
+                setMIDIChannelsMask(midi::channelToMask(jlimit(1, 16, channel)));
         } else {
             setMIDIChannelsMask(divisionObj->getProperty("midi_channels_mask"));
         }
@@ -327,6 +329,20 @@ bool Division::isForMIDIChannel(int channel) const noexcept
     return midi::matchChannelToMask(mask, channel);
 }
 
+void Division::setMIDIChannelsMask(int channelsMask) noexcept
+{
+    channelsMask &= (1 << 16) - 1;
+
+    if (_midiChannelsMask.exchange(channelsMask) != channelsMask)
+        _channelsChanged = true;
+}
+
+void Division::releaseKeysOfOldChannels()
+{
+    if (_channelsChanged.load() && _channelsChanged.exchange(false))
+        allNotesOff();
+}
+
 void Division::setTremulantEnabled(bool ena) noexcept
 {
     if (!_hasTremulant)
@@ -352,6 +368,8 @@ float Division::getTremulantLevel(bool update)
 
 void Division::noteOn(int note, int midiChannel)
 {
+    releaseKeysOfOldChannels();
+
     if (hasBeenTriggered())
         return;
 
@@ -378,6 +396,13 @@ void Division::noteOn(int note, int midiChannel)
 
 void Division::noteOff(int note, int midiChannel)
 {
+    releaseKeysOfOldChannels();
+
+    // Update keys state only when triggered by the assigned MIDI channel. Also if a linked
+    // division was faster: the link may have been made while the key was held.
+    if (midiChannel != 0 && isForMIDIChannel(midiChannel))
+        _keysState.reset(note);
+
     if (hasBeenTriggered())
         return;
 
@@ -393,11 +418,6 @@ void Division::noteOff(int note, int midiChannel)
             voice->release();
 
         voice = voice->next();
-    }
-
-    if (midiChannel != 0) {
-        // Update keys state only when triggered by the assigned MIDI channel.
-        _keysState.reset(note);
     }
 
     // Forward to the linked divisions
@@ -420,17 +440,34 @@ void Division::allNotesOff()
     }
 }
 
+void Division::reset()
+{
+    _keysState.reset();
+    _aggregatedKeysState.reset();
+    _channelsChanged = false;
+
+    while (auto* voice = _activeVoices.first()) {
+        _activeVoices.remove(voice);
+        voice->resetAndReturnToPool();
+    }
+
+    _tremulantDelayL.reset();
+    _tremulantDelayR.reset();
+    dsp::BiquadFilter::resetState(_swellFilterSpec, _swellFilterStateL);
+    dsp::BiquadFilter::resetState(_swellFilterSpec, _swellFilterStateR);
+}
+
 void Division::handleControlMessage(const juce::MidiMessage& msg)
 {
     const int cc{ msg.getControllerNumber() };
 
-    if (cc != aeolus::CC_MODULATION && cc != aeolus::CC_VOLUME && cc != aeolus::CC_ALL_NOTES_OFF)
+    if (cc != aeolus::CC_MODULATION && cc != aeolus::CC_VOLUME && cc != aeolus::CC_ALL_NOTES_OFF && cc != aeolus::CC_ALL_SOUND_OFF)
         return;
 
     const int swellCh{ _engine.getMIDISwellChannelsMask() };
     const float value{ float(msg.getControllerValue()) / 127.0f };
 
-    if (msg.getChannel() == 0 || (swellCh & (msg.getChannel() - 1)) != 0) {
+    if (msg.getChannel() == 0 || midi::matchChannelToMask(swellCh, msg.getChannel())) {
         if (_hasSwell && cc == aeolus::CC_VOLUME) {
             *_paramGain = value;
         }
@@ -443,7 +480,7 @@ void Division::handleControlMessage(const juce::MidiMessage& msg)
     if (cc == aeolus::CC_MODULATION && hasTremulant())
         setTremulantEnabled(value > 0.5f);
 
-    if (cc == aeolus::CC_ALL_NOTES_OFF)
+    if (cc == aeolus::CC_ALL_NOTES_OFF || cc == aeolus::CC_ALL_SOUND_OFF)
         allNotesOff();
 }
 
@@ -452,7 +489,6 @@ bool Division::process(AudioBuffer<float>& targetBuffer, AudioBuffer<float>& voi
     jassert(targetBuffer.getNumSamples() == SUB_FRAME_LENGTH);
     jassert(voiceBuffer.getNumSamples() == SUB_FRAME_LENGTH);
 
-    updateAggregatedKeysState();
     releaseVoicesOfDisabledStops();
     triggerVoicesOfEnabledStops();
 
@@ -599,36 +635,26 @@ void Division::triggerVoicesOfEnabledStops()
         return;
     }
 
-    std::bitset<TOTAL_NOTES> missingNotes{ _aggregatedKeysState };
+    for (auto& notes : _voicedNotes)
+        notes.reset();
 
-    for (int stopIndex = 0; stopIndex < _stops.size(); ++stopIndex) {
-        auto& stop = _stops[stopIndex];
+    for (auto* voice = _activeVoices.first(); voice != nullptr; voice = voice->next()) {
+        if (voice->isActive() && isPositiveAndBelow(voice->stopIndex(), _voicedNotes.size()) && voice->getNote() >= 0)
+            _voicedNotes[voice->stopIndex()].set(voice->getNote());
+    }
 
-        if (!stop.isEnabled())
+    for (int stopIndex = 0; stopIndex < (int)_stops.size(); ++stopIndex) {
+        if (!_stops[stopIndex].isEnabled())
             continue;
 
-        bool hasVoices = false;
+        const auto missingNotes{ _aggregatedKeysState & ~_voicedNotes[stopIndex] };
 
-        auto* voice = _activeVoices.first();
+        if (missingNotes.none())
+            continue;
 
-        while (voice != nullptr) {
-            const int voiceNote{ voice->getNote() };
-
-            if (voice->stopIndex() == stopIndex && voiceNote >= 0 && _aggregatedKeysState[voiceNote]) {
-                hasVoices = true;
-                missingNotes[voiceNote] = 0;
-                break;
-            }
-
-            voice = voice->next();
-        }
-
-        // Trigger voices for enabled stops
-        if (!hasVoices) {
-            for (int note = 0; note < missingNotes.size(); ++note) {
-                if (missingNotes[note])
-                    triggerVoicesForStop(stopIndex, note);
-            }
+        for (int note = 0; note < (int)missingNotes.size(); ++note) {
+            if (missingNotes[note])
+                triggerVoicesForStop(stopIndex, note);
         }
     }
 }
@@ -660,6 +686,19 @@ bool Division::triggerVoicesForStop(int stopIndex, int note)
         return false;
 
     bool voiceTriggered = false;
+
+    // All pipes of a zone start together, or it waits until they have been generated.
+    bool ready = true;
+
+    for (const auto& zone : stop.getZones()) {
+        if (zone.isForKey(note)) {
+            for (auto* rw : zone.rankwaves)
+                ready &= rw->isReady(note);
+        }
+    }
+
+    if (!ready)
+        return false;
 
     for (const auto& zone : stop.getZones()) {
         if (zone.isForKey(note)) {

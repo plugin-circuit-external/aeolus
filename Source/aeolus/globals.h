@@ -111,6 +111,7 @@ enum {
     CC_VOLUME = 7,
     CC_REVERB = 91,
     CC_STOP_BUTTONS = 98,
+    CC_ALL_SOUND_OFF = 120,
     CC_ALL_NOTES_OFF = 123
 };
 

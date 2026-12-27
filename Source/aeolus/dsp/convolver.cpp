@@ -73,6 +73,7 @@ struct Convolver::Impl
     AudioBuffer<float> input;
     AudioBuffer<float> ir;
     size_t irSamplesRead;
+    size_t irSamplesFed = 0;
 
     size_t inputSize;
     size_t framesProcessed;
@@ -121,14 +122,12 @@ struct Convolver::Impl
         headR.init(ir.getWritePointer (1), input.getWritePointer (1), Convolver::BlockSize);
 
         updateRealtime (false);
-
-        reset();
     }
 
     void updateRealtime(bool isNonRealtime)
     {
         // Run convolution on a side thread for real-time processing.
-        if (isNonRealtime) {
+        if (isNonRealtime || !worker.isRunning()) {
             convL.setWorker(nullptr);
             convR.setWorker(nullptr);
         } else {
@@ -140,16 +139,16 @@ struct Convolver::Impl
     void reset()
     {
         input.clear();
-        ir.clear();
-        irSamplesRead = 0;
-
-        headL.reset();
-        headR.reset();
-
-        convL.reset();
-        convR.reset();
-
         framesProcessed = 0;
+
+        headL.init(ir.getWritePointer (0), input.getWritePointer (0), Convolver::BlockSize);
+        headR.init(ir.getWritePointer (1), input.getWritePointer (1), Convolver::BlockSize);
+
+        headL.resetAudio();
+        headR.resetAudio();
+
+        convL.resetAudio();
+        convR.resetAudio();
     }
 
     void setDryWet(float dry, float wet, bool force)
@@ -164,7 +163,7 @@ struct Convolver::Impl
             || params[WET].value() > 0.0f;
     }
 
-    void setIR(const AudioBuffer<float>& buffer)
+    void beginIR(const AudioBuffer<float>& buffer)
     {
         ir = buffer;
 
@@ -182,23 +181,26 @@ struct Convolver::Impl
         convL.reset();
         convR.reset();
 
-        int i = zeroDelay ? Convolver::BlockSize : 0;
+        irSamplesFed = zeroDelay ? Convolver::BlockSize : 0;
+    }
+
+    /// Transforms one block. Returns true after the last one.
+    bool continueIR()
+    {
         const float* irL = ir.getReadPointer(0);
         const float* irR = ir.getReadPointer(1);
 
-        while (i < jmin ((int)inputSize, ir.getNumSamples())) {
-            convL.feedIr(irL[i]);
-            convR.feedIr(irR[i]);
-            ++i;
+        for (size_t n = 0; n < Convolver::BlockSize && irSamplesFed < inputSize; ++n, ++irSamplesFed) {
+            const bool hasSample = irSamplesFed < (size_t)ir.getNumSamples();
+            convL.feedIr(hasSample ? irL[irSamplesFed] : 0.0f);
+            convR.feedIr(hasSample ? irR[irSamplesFed] : 0.0f);
         }
 
-        while (i < inputSize) {
-            convL.feedIr(0.0f);
-            convR.feedIr(0.0f);
-            ++i;
-        }
+        if (irSamplesFed < inputSize)
+            return false;
 
         state = Process;
+        return true;
     }
 
     void prepareToPlay ()
@@ -283,7 +285,32 @@ Convolver::~Convolver() = default;
 
 void Convolver::setIR(const AudioBuffer<float>& ir)
 {
-    d->setIR(ir);
+    d->beginIR(ir);
+
+    while (!d->continueIR()) {}
+}
+
+void Convolver::beginIR(const AudioBuffer<float>& ir)
+{
+    d->beginIR(ir);
+}
+
+bool Convolver::continueIR()
+{
+    return d->continueIR();
+}
+
+void Convolver::reset()
+{
+    d->reset();
+}
+
+void Convolver::copyDryWet(const Convolver& other)
+{
+    for (int i : { DRY, WET }) {
+        d->params[i].setValue(other.d->params[i].value(), true);
+        d->params[i].setValue(other.d->params[i].target());
+    }
 }
 
 void Convolver::setDryWet(float dry, float wet, bool force)

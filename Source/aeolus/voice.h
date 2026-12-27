@@ -57,6 +57,9 @@ public:
 
     void resetAndReturnToPool();
 
+    /// Allocates here what trigger() may need, for the farthest pipe.
+    void reserve();
+
     float getPanPosition() const noexcept { return _panPosition; }
 
 private:
@@ -66,6 +69,11 @@ private:
     /// Index of the stop associated with this voice.
     /// This is used to tell which stops are voiced.
     int _stopIndex;
+
+    /// Whether the pipe still counts this voice as one that reads its wavetable.
+    bool _usesPipe{};
+
+    void leavePipe();
 
     float _buffer[SUB_FRAME_LENGTH];
 
@@ -97,11 +105,15 @@ public:
     constexpr static int DefaultMaxVoices = 512;
 
     VoicePool(Engine& engine, int maxVoices = DefaultMaxVoices);
+    ~VoicePool();
 
     Voice* trigger(const Pipewave::State& state);
     void resetAndReturnToPool(Voice* voice);
 
     int getNumberOfActiveVoices() const noexcept { return _voiceCount; }
+
+    /// For an editor whose engine runs somewhere else.
+    void showNumberOfActiveVoices(int n) noexcept { _voiceCount = n; }
 
 private:
 

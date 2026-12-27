@@ -42,10 +42,9 @@ struct ParameterSlider::Impl
 
         void sliderValueChanged(Slider *pSlider) override
         {
-            if (pSlider->isMouseButtonDown())
-                parameter.setValueNotifyingHost(static_cast<float>(pSlider->getValue()));
-            else
-                parameter.setValue(static_cast<float>(pSlider->getValue()));
+            // Also without a button: the mouse wheel
+            if (const auto value = static_cast<float>(pSlider->getValue()); parameter.getValue() != value)
+                parameter.setValueNotifyingHost(value);
         }
 
         void sliderDragStarted(Slider*) override
@@ -80,7 +79,7 @@ struct ParameterSlider::Impl
         auto newValue = handler.parameter.getValue();
 
         if ((newValue != static_cast<float>(slider.getValue())) && !slider.isMouseButtonDown()) {
-            slider.setValue (newValue);
+            slider.setValue (newValue, dontSendNotification);
         }
     }
 

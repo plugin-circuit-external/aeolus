@@ -468,6 +468,15 @@ void AeolusAudioProcessorEditor::updateMTS()
 
 void AeolusAudioProcessorEditor::updateMeters()
 {
+    // A state may have changed them
+    if (const int ir = _audioProcessor.getEngine().getReverbIR(); _shownReverbIR != ir) {
+        _shownReverbIR = ir;
+        _reverbComboBox.setSelectedId(ir + 1, dontSendNotification);
+    }
+
+    _midiControlChannels.updateLabel();
+    _midiSwellChannels.updateLabel();
+
     auto strLoad = String (int (_audioProcessor.getProcessLoad() * 100.0f)) + "%";
     auto strVoices = String (_audioProcessor.getActiveVoiceCount());
 

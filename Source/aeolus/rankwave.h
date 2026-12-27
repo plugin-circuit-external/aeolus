@@ -63,6 +63,8 @@ public:
         float gain = 1.0f;
         float chiffGain = 0.0f;
 
+        /// Tells the pipe that its wavetable is not read any more.
+        void leave() { if (pipewave != nullptr) --pipewave->_users; }
         void release() { if (pipewave != nullptr) pipewave->release(*this); }
         bool isTriggered() const noexcept { return pipewave != nullptr && env == Attack; }
         bool isIdle() const noexcept { return env == Idle; }
@@ -87,15 +89,41 @@ public:
     float getFreqency() const noexcept { return _freq; }
     float getPipeFrequency() const noexcept;
 
-    void prepateToPlay(float sampleRate);
+    /// Whether a voice may still read the wavetable.
+    bool isInUse() const noexcept { return _users.load() > 0; }
 
+    /**
+     * Generates the wavetable of a pipe in small steps, on the main thread.
+     */
+    class Generator
+    {
+    public:
+        void start(Pipewave& pipe, float sampleRate);
+        bool isRunning() const noexcept { return _pipe != nullptr; }
+        /// Adds one harmonic, or finishes the wavetable after the last one.
+        void step();
+        void cancel() noexcept { _pipe = nullptr; }
+
+    private:
+        friend class Pipewave;
+
+        Pipewave* _pipe{ nullptr };
+        juce::Random _random;
+        std::vector<float> _arg, _att;
+        float _f1{};
+        float _v0{};
+        int _harmonic{};
+    };
+
+    /// The state has to be left again, see State::leave().
     State trigger();
     void release(Pipewave::State& state);
 
-    void play(State& state, float* out);
+    void play(State& state, float* out, juce::Random& rnd);
 
 private:
-    void genwave();
+    void beginGenwave(Generator& generator, float sampleRate);
+    bool continueGenwave(Generator& generator); // Returns true when finished
 
     static void looplen(float f, float sampleRate, int lmax, int& aa, int& bb);
     static void attgain(float* att, int n, float p);
@@ -108,6 +136,8 @@ private:
     // Tells whether this pipewave needs to be re-generated.
     // This is required for example when changing the tuninig.
     std::atomic<bool> _needsToBeRebuilt;
+
+    std::atomic<int> _users{ 0 };   // Voices that play this pipe
 
     int _attackLength;          // _l0
     int _loopLength;            // _l1
@@ -148,7 +178,23 @@ public:
     int getNoteMin() const noexcept { return _noteMin; }
     int getNoteMax() const noexcept { return _noteMax; }
 
-    void prepareToPlay(float sampleRate);
+    /**
+     * The wavetables are only generated for the stops that are used:
+     * the whole organ would take seconds and more than 70 MB.
+     */
+    void want(bool drawn) noexcept;
+    int getWanted() const noexcept { return _wanted.load(); }
+
+    /// Whether the pipe can play. If not, it will be the next one to be generated.
+    bool isReady(int note) noexcept;
+
+    /**
+     * Returns a pipe of the current or of the next set that still has to be generated, or nullptr.
+     * Pipes that are still played are left out.
+     */
+    Pipewave* getPipeToBuild(bool ofNextSet, bool& someInUse);
+
+    void switchToNextSet() noexcept { _pipeSetIndex = 1 - _pipeSetIndex.load(); }
 
     Pipewave::State trigger(int note);
 
@@ -161,6 +207,9 @@ private:
     // without releasing all the voices.
     std::array<juce::OwnedArray<Pipewave>, 2> _pipes;
     std::atomic<int> _pipeSetIndex{ 0 };
+
+    std::atomic<int> _wanted{ 0 };  // 1: by a step of the sequencer, 2: drawn
+    std::atomic<int> _asked{ -1 };  // Pipe of a key that is held
 };
 
 AEOLUS_NAMESPACE_END

@@ -63,6 +63,7 @@ DivisionControlPanel::DivisionControlPanel(aeolus::Division* division)
 void DivisionControlPanel::update()
 {
     _tremulantButton.setToggleState(_division->isTremulantEnabled(), juce::dontSendNotification);
+    _midiChannels.updateLabel();
 }
 
 void DivisionControlPanel::resized()

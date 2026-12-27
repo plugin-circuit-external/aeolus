@@ -86,6 +86,12 @@ struct Conv<PrevLength, Part, Parts...>
         tail.reset();
     }
 
+    void resetAudio()
+    {
+        part.resetAudio();
+        tail.resetAudio();
+    }
+
     void init(float* ir, float* input, size_t size)
     {
         assert(ir != nullptr);
@@ -119,6 +125,11 @@ struct Conv<PrevLength, Part>
         part.reset();
     }
 
+    void resetAudio()
+    {
+        part.resetAudio();
+    }
+
     void init(float* ir, float* input, size_t size)
     {
         assert(input != nullptr);
@@ -145,6 +156,8 @@ struct FIR : public ConvPart<L>
     {
         ConvPartBase::readIndex = 0;
     }
+
+    void resetAudio() { reset(); }
 
     inline float tick()
     {
@@ -198,12 +211,19 @@ struct FFT : public ConvPart<L>
 
     void reset()
     {
-        ::memset(complexInputBuffer, 0, sizeof(float) * Length4);
         ::memset(complexIrBuffer,    0, sizeof(float) * Length4);
+        irReady = false;
+
+        resetAudio();
+    }
+
+    /// Keeps the IR.
+    void resetAudio()
+    {
+        ::memset(complexInputBuffer, 0, sizeof(float) * Length4);
         ::memset(tailBuffer,         0, sizeof(float) * Length);
 
         tailIndex = 0;
-        irReady = false;
     }
 
     inline float tick()
@@ -306,6 +326,14 @@ struct CascadeConvolver : public Conv<0, Parts...>
         Parent::reset();
     }
 
+    inline void resetAudio()
+    {
+        irIndex = 0;
+        inputIndex = inputSize - 1;
+
+        Parent::resetAudio();
+    }
+
     inline float tick(float x)
     {
         inputIndex = (inputIndex - 1) % inputSize;
@@ -370,8 +398,6 @@ public:
         }
 
         blocks.resize(n);
-
-        reset();
     }
 
     void setWorker(Worker* w)
@@ -382,15 +408,24 @@ public:
 
     void reset()
     {
-        inputIndex = 0;
-
-        ::memset(inputSpectrumBuffer, 0, sizeof(float) * inputSpectrumBufferSize);
-        inputSpectrumIndex = 0;
-
         ::memset(irSpectrumBuffer, 0, sizeof(float) * irSpectrumBufferSize);
         irInputIndex = 0;
 
         irInputBlockIndex = 0;
+
+        for (auto& block : blocks)
+            block.irReady = false;
+
+        resetAudio();
+    }
+
+    /// Keeps the IR.
+    void resetAudio()
+    {
+        inputIndex = 0;
+
+        ::memset(inputSpectrumBuffer, 0, sizeof(float) * inputSpectrumBufferSize);
+        inputSpectrumIndex = 0;
 
         size_t preconvolveIndex = 0;
         const size_t preconvolveIndexStep = blocks.empty() ? 0 : Length / blocks.size();
@@ -401,6 +436,7 @@ public:
             blocks[i].preconvolveIndex = preconvolveIndex;
             preconvolveIndex += preconvolveIndexStep;
             blocks[i].reset();
+            blocks[i].dephase = i > 0; // no input yet: these can spread their work from the start instead of doing it all at the first full block
         }
     }
 
@@ -520,11 +556,9 @@ private:
 
         void reset()
         {
-            ::memset(convolutionBuffer, 0, sizeof(float) * Length4);
             ::memset(outputBuffer,      0, sizeof(float) * Length);
             ::memset(tailBuffer,        0, sizeof(float) * Length);
             tailIndex = 0;
-            irReady = false;
 
             dephase = false;
             preconvolved =false;

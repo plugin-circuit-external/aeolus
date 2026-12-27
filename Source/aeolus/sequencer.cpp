@@ -37,7 +37,7 @@ var Sequencer::DivisionState::getPersistentState() const
         stopsArr.add(s);
 
     obj->setProperty("stops", stopsArr);
-    obj->setProperty("tremulant", tremulant);
+    obj->setProperty("tremulant", (bool)tremulant);
 
     Array<var> linksArr;
 
@@ -55,16 +55,16 @@ void Sequencer::DivisionState::setPersistentState(const var& v)
         if (const auto* stopsArr = obj->getProperty("stops").getArray()) {
             if (stopsArr->size() == stops.size()) {
                 for (int i = 0; i < stops.size(); ++i)
-                    stops[i] = stopsArr->getUnchecked(i);
+                    stops[i] = (bool)stopsArr->getUnchecked(i);
             }
         }
 
-        tremulant = obj->getProperty("tremulant");
+        tremulant = (bool)obj->getProperty("tremulant");
 
         if (const auto* linksArr = obj->getProperty("links").getArray()) {
             if (linksArr->size() == links.size()) {
                 for (int i = 0; i < links.size(); ++i)
-                    links[i] = linksArr->getUnchecked(i);
+                    links[i] = (bool)linksArr->getUnchecked(i);
             }
         }
     }
@@ -122,7 +122,7 @@ var Sequencer::getPersistentState() const
 
     sequencerObj->setProperty("steps", stepsArr);
     sequencerObj->setProperty("current_step", getCurrentStep());
-    sequencerObj->setProperty("dirty", _dirty);
+    sequencerObj->setProperty("dirty", isCurrentStepDirty());
 
     return var{sequencerObj};
 }
@@ -135,6 +135,8 @@ void Sequencer::setPersistentState(const var& v)
             if (stepsArr->size() == _steps.size()) {
                 for (int stepIdx = 0; stepIdx < _steps.size(); ++stepIdx)
                     _steps[stepIdx].setPersistentState(stepsArr->getUnchecked(stepIdx));
+
+                wantPipes();
             }
         }
 
@@ -151,6 +153,15 @@ void Sequencer::setPersistentState(const var& v)
         if (auto&& v = sequencerObj->getProperty("dirty"); v.isBool())
             _dirty = (bool)v;
     }
+}
+
+void Sequencer::wantPipes() const
+{
+    for (const auto& step : _steps)
+        for (int divIdx = 0; divIdx < (int)step.divisions.size(); ++divIdx)
+            for (int i = 0; i < (int)step.divisions[divIdx].stops.size(); ++i)
+                if (step.divisions[divIdx].stops[i])
+                    _engine.getDivisionByIndex(divIdx)->getStopByIndex(i).wantPipes(false);
 }
 
 void Sequencer::captureCurrentStep()

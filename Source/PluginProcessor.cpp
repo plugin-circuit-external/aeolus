@@ -21,7 +21,10 @@
 
 #include "aeolus/globals.h"
 #include "PluginProcessor.h"
-#include "PluginEditor.h"
+
+#if !AEOLUS_NO_EDITOR
+#   include "PluginEditor.h"
+#endif
 
 using namespace juce;
 
@@ -123,6 +126,17 @@ void AeolusAudioProcessor::releaseResources()
     // spare memory, etc.
 }
 
+void AeolusAudioProcessor::continueOnMainThread(double milliseconds)
+{
+    _engine.continueReverbIR(milliseconds);
+    aeolus::EngineGlobal::getInstance()->continueUpdatingStops(milliseconds);
+}
+
+bool AeolusAudioProcessor::needsMainThread() const noexcept
+{
+    return _engine.needsReverbIR() || aeolus::EngineGlobal::getInstanceWithoutCreating()->arePipesRequested();
+}
+
 #ifndef JucePlugin_PreferredChannelConfigurations
 
 bool AeolusAudioProcessor::canAddBus(bool isInput) const
@@ -212,6 +226,11 @@ void AeolusAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::
 {
     using namespace std::chrono;
 
+    if (buffer.getNumSamples() == 0) {
+        processMidi(midiMessages);
+        return;
+    }
+
     auto timestampStart = high_resolution_clock::now();
 
     juce::ScopedNoDenormals noDenormals;
@@ -247,7 +266,14 @@ void AeolusAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::
     _engine.enableLimiter(_parameters.limiterEnabled->get());
     _engine.process(outL, outR, buffer.getNumSamples(), isNonRealtime());
 
+    // Many voices reach it. Hosts may play silence from 100 (+40 dBFS) up.
+    const float limit{ std::nextafter(100.0f, 0.0f) };
+    FloatVectorOperations::clip(outL, outL, -limit, limit, buffer.getNumSamples());
+    FloatVectorOperations::clip(outR, outR, -limit, limit, buffer.getNumSamples());
+
 #endif // AEOLUS_MULTIBUS_OUTPUT
+
+    ++_blockCount;
 
     auto timestampStop = high_resolution_clock::now();
     auto duration_us = duration_cast<microseconds> (timestampStop - timestampStart).count();
@@ -287,6 +313,7 @@ void AeolusAudioProcessor::processMidi(juce::MidiBuffer& midiMessages)
             case aeolus::CC_REVERB:
                 (*_parameters.reverbWet) = value;
                 break;
+            case aeolus::CC_ALL_SOUND_OFF:
             case aeolus::CC_ALL_NOTES_OFF:
                 panic();
                 break;
@@ -307,6 +334,9 @@ bool AeolusAudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* AeolusAudioProcessor::createEditor()
 {
+#if AEOLUS_NO_EDITOR
+    return nullptr;
+#else
     auto* editor{ new AeolusAudioProcessorEditor (*this) };
 
     // Use native title bar for a stand-alone window
@@ -322,6 +352,7 @@ juce::AudioProcessorEditor* AeolusAudioProcessor::createEditor()
     }
 
     return editor;
+#endif
 }
 
 //==============================================================================
@@ -329,22 +360,60 @@ void AeolusAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
     auto state = _engine.getPersistentState();
 
-    if (auto* obj = state.getDynamicObject())
+    if (auto* obj = state.getDynamicObject()) {
         obj->setProperty("parameters", _parameters.toVar());
+
+        // Also in the global settings, which not every host keeps
+        const auto* g = aeolus::EngineGlobal::getInstance();
+        obj->setProperty("tuning_frequency", g->getTuningFrequency());
+        obj->setProperty("tuning_scale", (int)g->getScale().getType());
+        obj->setProperty("ui_scaling", g->getUIScalingFactor());
+    }
 
     MemoryOutputStream stream(destData, false);
 
     JSON::writeToStream(stream, state);
 }
 
+/// The JSON parser calls itself for each level, a damaged state could overflow the stack.
+static bool isNestedTooDeep(const void* data, int size)
+{
+    int depth{ 0 };
+
+    for (int i = 0; i < size; ++i) {
+        const char c{ static_cast<const char*>(data)[i] };
+
+        if (c == '[' || c == '{') {
+            if (++depth > 64)
+                return true;
+        } else if (c == ']' || c == '}') {
+            --depth;
+        }
+    }
+
+    return false;
+}
+
 void AeolusAudioProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
+    if (isNestedTooDeep(data, sizeInBytes))
+        return;
+
     MemoryInputStream stream(data, sizeInBytes, false);
 
     const auto state = JSON::parse(stream);
 
     if (const auto* obj = state.getDynamicObject()) {
         _parameters.fromVar(obj->getProperty("parameters"));
+
+        auto* g = aeolus::EngineGlobal::getInstance();
+
+        if (obj->hasProperty("tuning_frequency"))
+            g->restoreTuning((float)obj->getProperty("tuning_frequency"), (int)obj->getProperty("tuning_scale"));
+
+        if (const float scaling{ (float)obj->getProperty("ui_scaling") };
+            scaling >= aeolus::UI_SCALING_MIN && scaling <= aeolus::UI_SCALING_MAX && scaling != g->getUIScalingFactor())
+            g->setUIScalingFactor(scaling);
     }
 
     _engine.setPersistentState(state);

@@ -1,0 +1,55 @@
+title = "Aeolus"
+description = "Pipe organ with 54 stops on three manuals and pedal, made of computed pipes, with a sequencer for registrations and ten room responses. The Cornet, the Spitz Flute and three ranks of the Mixtures are our own, not the original's"
+authors = ["Arthur Benilov"]
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/Archie3d/aeolus_plugin"
+check_state = "wclap/check-state.bin"
+
+[upstream]
+repository = "https://github.com/Archie3d/aeolus_plugin"
+commit = "1d18ce8eb64974b2744e0a3adde87fc3590ef3ed"
+changes = "Built for WebAssembly, with the editor as a separate web module, own computed ranks for the Cornet, the Spitz Flute and three ranks of the Mixtures, own icons, a newly written FFT, envelope, ring buffer and aligned memory, pipes and reverbs generated outside of the audio thread, tuning saved in the state, and without custom organs and MTS-ESP."
+
+[[component]]
+name = "Aeolus: additive synthesis"
+license = "GPL-3.0-or-later"
+url = "https://kokkinizita.linuxaudio.org/linuxaudio/aeolus/"
+copyright = ["Copyright (C) 2003-2013 Fons Adriaensen <fons@linuxaudio.org>"]
+paths = ["Source/aeolus/addsynth.cpp", "Source/aeolus/addsynth.h", "Source/aeolus/rankwave.cpp", "Source/aeolus/rankwave.h"]
+notice = ["Source/aeolus/addsynth.h"]
+
+[[component]]
+name = "Aeolus stops"
+kind = "samples"
+license = "GPL-2.0-or-later"
+url = "https://kokkinizita.linuxaudio.org/linuxaudio/aeolus/"
+copyright = ["Copyright (C) 2004 Silent Pipes AG", "Copyright (C) 2004 Matthias Nagorni", "Copyright (C) 2005-2007 Fons Adriaensen"]
+note = "with pipes by Nathan Hurst and Reiner Janke, some changed by Arthur Benilov"
+paths = ["Resources/stops"]
+notice = ["wclap/licenses/stops.txt"]
+
+[[component]]
+name = "Pipes of the plugin's author and contributors"
+kind = "samples"
+license = "GPL-3.0-or-later"
+url = "https://github.com/Archie3d/aeolus_plugin"
+copyright = ["Copyright (C) 2021-2025 Arthur Benilov"]
+paths = ["Resources/stops/custom"]
+notice = ["LICENSE.txt"]
+
+[[component]]
+name = "OpenAIR impulse responses"
+kind = "samples"
+license = "CC-BY-4.0"
+url = "https://openair.hosted.york.ac.uk/"
+copyright = ["Adam Townsell", "Matt Rogalsky", "M. Gorzel", "G. Kearney", "A. Foteinou", "S. Hoare", "S. Shelley", "Damian T. Murphy", "Oliver McIntyre", "Benjamin Tsui", "Elizabeth Wilson", "Audiolab, University of York", "www.openairlib.net"]
+note = "changed: cut, and converted to 44.1 kHz and 16 bit"
+paths = ["Resources/irs"]
+notice = ["wclap/licenses/open-air.txt"]
+
+[[component]]
+name = "Fonts Balgruf and Wigners Friend"
+license = "OFL-1.1"
+copyright = ["Copyright (c) 2020, Paul James Miller with Reserved Font Name 'Balgruf'", "Copyright (c) 2021, Paul James Miller with Reserved Font Name 'Wigners Friend'"]
+paths = ["Resources/fonts"]
+notice = ["kit:licenses/fonts/OFL-1.1.txt"]

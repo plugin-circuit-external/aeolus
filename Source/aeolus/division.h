@@ -56,7 +56,7 @@ public:
     struct Link
     {
         Division* division;
-        bool enabled = false;
+        Shared<bool> enabled = false;
     };
 
     /// Volume level
@@ -125,7 +125,7 @@ public:
 
     int getMIDIChannelsMask() const noexcept { return _midiChannelsMask; }
     bool isForMIDIChannel(int channel) const noexcept;
-    void setMIDIChannelsMask(int channelsMask) noexcept { _midiChannelsMask = channelsMask; }
+    void setMIDIChannelsMask(int channelsMask) noexcept;
 
     bool hasSwell() const noexcept { return _hasSwell; }
     void setHasSwell(bool v) noexcept { _hasSwell = v; }
@@ -144,6 +144,9 @@ public:
     void noteOff(int note, int midiChannel);
     void allNotesOff();
 
+    /// Ends all sound at once.
+    void reset();
+
     void handleControlMessage(const juce::MidiMessage& msg);
 
     bool process(juce::AudioBuffer<float>& targetBuffer, juce::AudioBuffer<float>& voiceBuffer);
@@ -151,6 +154,12 @@ public:
 
     void releaseVoicesOfDisabledStops();
     void triggerVoicesOfEnabledStops();
+
+    /**
+     * This will construct the keys aggregated state from the division's keys state
+     * and all the coupled from divisions. Those have to be updated before this one.
+     */
+    void updateAggregatedKeysState();
 
     List<Voice>& getActiveVoices() noexcept { return _activeVoices; }
 
@@ -169,11 +178,8 @@ public:
 
 private:
 
-    /**
-     * This will construct the keys aggregated state from the division's keys state
-     * and all the coupled from divisions.
-     */
-    void updateAggregatedKeysState();
+    /// The note offs of another channel's keys won't come any more.
+    void releaseKeysOfOldChannels();
 
     bool triggerVoicesForStop(int stopIndex, int note);
 
@@ -193,6 +199,7 @@ private:
     bool _hasTremulant;     ///< Whether this division has a remulant control.
 
     std::atomic<int> _midiChannelsMask;     ///< Division MIDI channels.
+    std::atomic<bool> _channelsChanged{ false };
     std::atomic<bool> _tremulantEnabled;    ///< Whether tremulant is enabled.
 
     float _tremulantLevel;
@@ -218,6 +225,8 @@ private:
 
     std::bitset<TOTAL_NOTES> _keysState; ///< MIDI keys state 1 = on, 0 = off.
     std::bitset<TOTAL_NOTES> _aggregatedKeysState;   ///< MIDI keys state aggregated from the coupled divisions.
+
+    std::vector<std::bitset<TOTAL_NOTES>> _voicedNotes;  ///< Notes that sound, for each stop.
 
     /// Tells whether this division has been triggered.
     /// This is used to avoid a division to be triggered multiple

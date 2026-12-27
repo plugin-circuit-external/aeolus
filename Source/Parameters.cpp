@@ -86,7 +86,9 @@ void Parameters::fromVar(const var& v)
                 for (auto* p : params) {
                     if (auto* paramWithID = dynamic_cast<AudioProcessorParameterWithID*>(p)) {
                         if (paramWithID->paramID == id) {
-                            p->setValue(value);
+                            if (std::isfinite(value))
+                                p->setValue(jlimit(0.0f, 1.0f, value));
+
                             break;
                         }
                     }

@@ -21,6 +21,7 @@
 
 #include "aeolus/globals.h"
 #include "aeolus/rankwave.h"
+#include "aeolus/shared.h"
 
 AEOLUS_NAMESPACE_BEGIN
 
@@ -70,7 +71,21 @@ public:
     void setChiffGain(float g) noexcept { _chiffGain = g; }
 
     bool isEnabled() const noexcept { return _enabled; }
-    void setEnabled(bool shouldBeEnabled) noexcept { _enabled = shouldBeEnabled; }
+    void setEnabled(bool shouldBeEnabled) noexcept
+    {
+        _enabled = shouldBeEnabled;
+
+        if (shouldBeEnabled)
+            wantPipes(true);
+    }
+
+    /// Has the pipes of this stop generated. drawn: before those that only the sequencer needs.
+    void wantPipes(bool drawn) const noexcept
+    {
+        for (const auto& zone : _zones)
+            for (auto* rankwave : zone.rankwaves)
+                rankwave->want(drawn);
+    }
 
     const std::vector<Zone>& getZones() const noexcept { return _zones; }
 
@@ -99,7 +114,7 @@ private:
     std::vector<Zone> _zones;
     float _gain{1.0f};
     float _chiffGain{0.0f};
-    bool _enabled{false};
+    Shared<bool> _enabled{false};
 };
 
 AEOLUS_NAMESPACE_END

@@ -103,7 +103,20 @@ public:
     const std::vector<IR>& getIRs() const noexcept { return _irs; }
     int getLongestIRLength() const noexcept { return _longestIRLength; }
 
+    /**
+     * Generates the pipes of all stops that are used and not ready yet.
+     */
     void updateStops(float sampleRate);
+
+    /**
+     * The same in the background. This must be called repeatedly on the main thread
+     * and stops after about the given time. Returns false when there is nothing left to do.
+     */
+    bool continueUpdatingStops(double milliseconds);
+
+    /// Any thread: pipes have to be generated.
+    void requestPipes() noexcept { _pipesRequested = true; }
+    bool arePipesRequested() const noexcept { return _pipesRequested.load(); }
 
     float getTuningFrequency() const noexcept { return _tuningFrequency; }
     void setTuningFrequency(float f) noexcept { _tuningFrequency = f; }
@@ -124,11 +137,21 @@ public:
 
     void rebuildRankwaves();
 
+    /**
+     * Set the tuning if it is a valid one that differs from the current one.
+     */
+    void restoreTuning(float frequency, int scaleType);
+
     JUCE_DECLARE_SINGLETON (EngineGlobal, false)
 
 private:
     EngineGlobal();
     ~EngineGlobal() override;
+
+    enum class Step { Worked, Waiting, Finished };
+
+    Step stepPipes();
+    Pipewave* findPipeToBuild(bool ofNextSet, bool& someInUse);
 
     void loadRankwaves();
     void loadIRs();
@@ -152,7 +175,11 @@ private:
     std::vector<IR> _irs;
     int _longestIRLength;   ///< Longest IR length in samples
 
-    float _sampleRate;
+    float _sampleRate{ SAMPLE_RATE_F };
+    Pipewave::Generator _generator;
+    std::atomic<bool> _pipesRequested{ false };
+    bool _retuning{ false };    ///< The next set of pipes is being generated.
+
     Scale _scale;
     float _tuningFrequency;
 
@@ -185,11 +212,6 @@ public:
         int midiChannel;
     };
 
-    struct IRSwithEvent
-    {
-        int num;
-    };
-
     struct Level
     {
         LevelMeter left;
@@ -218,22 +240,30 @@ public:
      */
     int getVoiceCount() const noexcept { return _voicePool.getNumberOfActiveVoices(); }
 
+    ~Engine();
+
     /**
      * Called by the host pefore starting requesting the audio blocks.
      */
     void prepareToPlay(float sampleRate, int frameSize);
 
     /**
-     * Set the reverb IR bu its number.
-     * @note This can be called upon initialisation or on the audio thread.
+     * Ends all sound at once. To be called on the audio thread, or when it doesn't run.
      */
-    void setReverbIR(int num);
+    void reset();
 
     /**
-     * Set the reverb IR by its number asynchronously.
-     * This to be called on the main (UI) thread.
+     * Set the reverb IR by its number.
+     * This to be called on the main (UI) thread. The IR is prepared by continueReverbIR().
      */
     void postReverbIR(int num);
+
+    /**
+     * Prepares an IR that has been set, for about the given time. The audio thread takes it over when it is ready.
+     * This must be called repeatedly on the main thread while needsReverbIR() is true.
+     */
+    void continueReverbIR(double milliseconds);
+    bool needsReverbIR() const noexcept { return _selectedIR != _loadedIR || _oldConvolver.load() != nullptr; }
 
     /**
      * Returns currently set reverb IR number.
@@ -320,6 +350,12 @@ public:
      */
     void allNotesOff();
 
+    /// Whether the key is held, on any channel.
+    bool isKeyDown(int note) const noexcept { return _heldKeys[note].load(std::memory_order_relaxed) != 0; }
+
+    juce::Random& getPipeRandom() noexcept { return _pipeRandom; }
+    juce::Random& getChiffRandom() noexcept { return _chiffRandom; }
+
     juce::MidiKeyboardState& getMidiKeyboardState() noexcept { return _midiKeyboardState; }
 
     juce::Range<int> getMidiKeyboardRange() const;
@@ -349,7 +385,9 @@ private:
     bool processSubFrame();
 
     void processPendingNoteEvents();
-    void processPendingIRSwitchEvents();
+    void takeNextConvolver();
+
+    std::unique_ptr<dsp::Convolver> createConvolver(int ir) const;
 
     /// Generate tremulant osc waveform for a subframe.
     void generateTremulant();
@@ -370,6 +408,9 @@ private:
     float _sampleRate;
 
     RingBuffer<NoteEvent, 1024> _pendingNoteEvents;
+
+    juce::Random _pipeRandom;
+    juce::Random _chiffRandom;
 
     VoicePool _voicePool;           ///< All the voices.
 
@@ -401,14 +442,19 @@ private:
     dsp::Limiter _limiter;
     std::atomic<bool> _limiterEnabled{};
 
-    dsp::Convolver _convolver;
+    std::unique_ptr<dsp::Convolver> _convolver;             ///< Belongs to the audio thread.
+    std::unique_ptr<dsp::Convolver> _convolverInPreparation; ///< Belongs to the main thread.
+    int _irInPreparation{ -1 };
+    std::atomic<dsp::Convolver*> _nextConvolver{ nullptr }; ///< Main thread to audio thread.
+    std::atomic<dsp::Convolver*> _oldConvolver{ nullptr };  ///< The way back, to be deleted.
     std::atomic<int> _selectedIR;
-    RingBuffer<IRSwithEvent, 1024> _irSwitchEvents;
+    std::atomic<int> _loadedIR{ -1 };                       ///< The latest one that was handed over.
     int _reverbTailCounter;
 
     dsp::Interpolator _interpolator;
 
     juce::MidiKeyboardState _midiKeyboardState;
+    std::array<std::atomic<uint16_t>, TOTAL_NOTES> _heldKeys{}; ///< A bit for each MIDI channel.
 
     Level _volumeLevel;
 

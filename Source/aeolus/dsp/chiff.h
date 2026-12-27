@@ -44,6 +44,7 @@ public:
     void setSustain(float v);
     void setRelease(float v);
     void setGain(float v);
+    void reserve();
     void setFrequency(float f);
 
     void reset();
@@ -52,7 +53,7 @@ public:
     void release();
     bool isActive() const noexcept;
 
-    void process(float* out, int numFrames);
+    void process(float* out, int numFrames, juce::Random& rnd);
 
 private:
 

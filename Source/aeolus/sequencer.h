@@ -20,6 +20,7 @@
 #pragma once
 
 #include "aeolus/globals.h"
+#include "aeolus/shared.h"
 #include <atomic>
 #include <vector>
 
@@ -36,10 +37,10 @@ public:
 
     struct DivisionState
     {
-        std::vector<bool> stops;    ///< Stops enablement mask.
-        bool tremulant;             ///< Tremulant enablement.
+        std::vector<Shared<bool>> stops;    ///< Stops enablement mask.
+        Shared<bool> tremulant;             ///< Tremulant enablement.
 
-        std::vector<bool> links;    ///< Manuals links.
+        std::vector<Shared<bool>> links;    ///< Manuals links.
 
         juce::var getPersistentState() const;
         void setPersistentState(const juce::var& v);
@@ -74,6 +75,11 @@ public:
     void stepBackward();
     void stepForward();
 
+    /// For the two halves of a split editor: the stored steps, and the current one without recalling it.
+    OrganState& getStep(int index) { return _steps[index]; }
+    void showCurrentStep(int index, bool dirty) noexcept { _currentStep = index; _dirty = dirty; }
+    void wantPipes() const;
+
     void setCurrentStepDirty() noexcept { _dirty = true; }
     bool isCurrentStepDirty() const noexcept { return _dirty; }
 
@@ -87,7 +93,7 @@ private:
     std::vector<OrganState> _steps;
     std::atomic<int> _currentStep;
 
-    bool _dirty;
+    std::atomic<bool> _dirty;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Sequencer)
 };

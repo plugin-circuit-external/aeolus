@@ -40,8 +40,10 @@ void CustomMidiKeyboard::setPlayableRange(int noteMin, int noteMax)
 
 void CustomMidiKeyboard::setKeySwitches(const std::set<int> keySwitches)
 {
-    _keySwitches = keySwitches;
-    repaint();
+    if (_keySwitches != keySwitches) {
+        _keySwitches = keySwitches;
+        repaint();
+    }
 }
 
 void CustomMidiKeyboard::drawWhiteNote (int midiNoteNumber,
