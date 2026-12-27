@@ -41,6 +41,21 @@ Everything else sounds as in the original, except for these faults that are repa
 - `wclap/aeolus` replaces `fft`, `adsrenv`, `ringbuffer` and `memory`, which were taken from web pages without a licence. They are written new, for the same
   interface, from the known methods. `worker` never starts a thread.
 
+## Load
+
+Average and worst block, in percent of the time that a block of 128 samples lasts, in the first 1.4 s of a chord. Above 100 % a block is late, and the sound drops out if the host
+has no reserve. Measured in Node on an Apple M3 Max that other programs also used, each block as the lowest of 12 runs, so a slower computer or a browser needs more.
+
+| Stops, keys, room | 48 kHz | 96 kHz | 192 kHz |
+| --- | --- | --- | --- |
+| 4 stops, 4 keys, York Guildhall | 10 / 38 | 20 / 81 | 49 / 224 |
+| 4 stops, 4 keys, York Minster | 22 / 58 | 41 / 102 | 93 / 255 |
+| 27 stops, 10 keys, York Minster | 54 / 97 | 70 / 136 | 139 / 364 |
+| all 54 stops, 10 keys, York Minster | 75 / 119 | 102 / 180 | 153 / 398 |
+
+So use 44.1 or 48 kHz. At 192 kHz even four stops drop out now and then. The pipes are always computed at 44.1 kHz, a higher rate only makes the reverb more expensive.
+The original computes most of the reverb on a thread of its own, which a page doesn't have.
+
 ## Differences
 
 - No organs of your own (`Documents/Aeolus/organ_config.json`), as there is no such folder.

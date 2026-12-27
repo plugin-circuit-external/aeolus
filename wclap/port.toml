@@ -1,5 +1,5 @@
 title = "Aeolus"
-description = "Pipe organ with 54 stops on three manuals and pedal, made of computed pipes, with a sequencer for registrations and ten room responses. The Cornet, the Spitz Flute and three ranks of the Mixtures are our own, not the original's"
+description = "Pipe organ with 54 stops on three manuals and pedal, made of computed pipes, with a sequencer for registrations and ten room responses. The Cornet, the Spitz Flute and three ranks of the Mixtures are our own, not the original's. Needs a fast computer: many stops in a long room can drop out at 48 kHz, a few already do at 192 kHz"
 authors = ["Arthur Benilov"]
 license = "GPL-3.0-or-later"
 homepage = "https://github.com/Archie3d/aeolus_plugin"
