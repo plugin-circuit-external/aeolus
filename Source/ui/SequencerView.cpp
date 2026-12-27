@@ -18,6 +18,7 @@
 // ----------------------------------------------------------------------------
 
 #include "ui/SequencerView.h"
+#include "aeolus/engine.h"
 
 using namespace juce;
 
@@ -43,12 +44,12 @@ SequencerView::SequencerView(aeolus::Sequencer* sequencer)
 
     _backwardButton.setColour(TextButton::buttonColourId, Colour(0x46, 0x60, 0x16));
     _backwardButton.onClick = [this]() {
-            _sequencer->stepBackward();
+            _sequencer->getEngine().perform(aeolus::Engine::Command::StepBackward);
         };
 
     _forwardButton.setColour(TextButton::buttonColourId, Colour(0x46, 0x60, 0x16));
     _forwardButton.onClick = [this]() {
-            _sequencer->stepForward();
+            _sequencer->getEngine().perform(aeolus::Engine::Command::StepForward);
         };
 
     addAndMakeVisible(_setButton);
@@ -140,11 +141,11 @@ void SequencerView::populateStepButtons()
         button->onClick = [ptr=button.get(), index = i, this]() {
             if (_programMode) {
                 // Program current state
-                _sequencer->captureStateToStep(index);
+                _sequencer->getEngine().perform(aeolus::Engine::Command::CaptureStep, index);
                 cancelProgramMode();
             } else {
                 // Select a step
-                _sequencer->setStep(index, false); // Do not capture current state
+                _sequencer->getEngine().perform(aeolus::Engine::Command::RecallStep, index); // Do not capture current state
                 //if (ptr->getToggleState()) {
                 //    _sequencer->setStep(index);
                 //}

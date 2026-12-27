@@ -31,6 +31,18 @@ struct OrganPage final : wclap_juce::PageExtension
         if (type == aeolus_sync::kPanic)
             organ (processor).panic();
 
+        if (type == aeolus_sync::kCommand && size == 16)
+        {
+            uint32_t words[4];
+            std::memcpy (words, payload, size);
+            page = words[0];
+            number = words[1];
+            sent.clear(); // the answer
+            if (words[2] <= (uint32_t) aeolus::Engine::Command::CancelAll)
+                organ (processor).getEngine().perform ((aeolus::Engine::Command) words[2], (int) words[3]);
+            pageEditedState = true;
+        }
+
         if (type != aeolus_sync::kEdits || size < 8 || size % 4 != 0)
             return;
 

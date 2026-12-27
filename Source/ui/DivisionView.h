@@ -38,8 +38,6 @@ public:
     void update();
 
     void cancelAllStops();
-    void cancelAllLinks();
-    void cancelTremulant();
 
     int getEstimatedHeightForWidth(int width) const;
 

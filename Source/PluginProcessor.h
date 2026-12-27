@@ -57,6 +57,8 @@ public:
     /// Work that the audio thread leaves to the main thread: generating pipes and reverbs. For about the given time.
     void continueOnMainThread(double milliseconds);
     bool needsMainThread() const noexcept;
+    /// All of that work at once. Audio may run or start meanwhile.
+    void finishOnMainThread();
 
    #ifndef JucePlugin_PreferredChannelConfigurations
     bool canAddBus(bool isInput) const override;
@@ -116,6 +118,8 @@ private:
     std::atomic<float> _processLoad;
     std::atomic<bool> _panicRequest;
     std::atomic<uint32_t> _blockCount{ 0 };
+    bool _prepared{ false };
+    uint32_t _blockCountWhenPrepared{ 0 };
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AeolusAudioProcessor)

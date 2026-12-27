@@ -30,7 +30,8 @@ Everything else sounds as in the original, except for these faults that are repa
   the length that their pipe needs. Notes take no lock.
   After a start, a reset or a new response, the reverb did all its work of the first 4096 samples in a single block (up to 14 ms). It is spread from the start now.
 - **Pipes** are generated for the stops that are used, in steps on the main thread (`EngineGlobal::continueUpdatingStops`): on activation at once, later in the
-  background. A stop starts to sound when its pipes are there. A new tuning is generated completely before it takes over. The original generated everything at each
+  background. A stop starts to sound when its pipes are there. What a loaded state needs is made in the load if no block has played since the activation (as long
+  as an activation, a second and more with all stops), and later in the background: the module asks the host for its main thread right at the load. A new tuning is generated completely before it takes over. The original generated everything at each
   activation, on several threads, and could hang there.
 - **Notes end** on deactivation, on `reset`, and when the MIDI channels of a manual change while keys are held.
 - **CC 98** could write behind the end of the list of stops. Numbers beyond the last stop are ignored now.
@@ -43,6 +44,9 @@ Everything else sounds as in the original, except for these faults that are repa
 ## Differences
 
 - No organs of your own (`Documents/Aeolus/organ_config.json`), as there is no such folder.
+- In a render that is faster than real time, a stop that MIDI draws with CC 98 begins late, or not at all if the host never lets the main thread run.
+  The same goes for a state or a response that is loaded in the middle of a render. The stops of the state and of all its sequencer steps are ready, so program changes play
+  at once. The plugin can't know that it is a render.
 - No MTS-ESP, which needs a program on the computer.
 - The icons are drawn new.
 

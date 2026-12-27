@@ -239,11 +239,10 @@ AeolusAudioProcessorEditor::AeolusAudioProcessorEditor (AeolusAudioProcessor& p)
     };
 
     _cancelButton.onClick = [this]() {
-        for (auto* divisionView : _divisionViews) {
-            divisionView->cancelAllStops();
-            divisionView->cancelAllLinks();
-            divisionView->cancelTremulant();
-        }
+        _audioProcessor.getEngine().perform(aeolus::Engine::Command::CancelAll);
+
+        for (auto* divisionView : _divisionViews)
+            divisionView->update();
     };
 
     addAndMakeVisible(_cancelButton);

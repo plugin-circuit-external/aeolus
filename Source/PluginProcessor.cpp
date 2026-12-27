@@ -18,6 +18,7 @@
 // ----------------------------------------------------------------------------
 
 #include <chrono>
+#include <limits>
 
 #include "aeolus/globals.h"
 #include "PluginProcessor.h"
@@ -118,18 +119,27 @@ void AeolusAudioProcessor::changeProgramName(int /* index */, const juce::String
 void AeolusAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     _engine.prepareToPlay((float)sampleRate, samplesPerBlock);
+    _blockCountWhenPrepared = _blockCount;
+    _prepared = true;
 }
 
 void AeolusAudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any
     // spare memory, etc.
+    _prepared = false;
 }
 
 void AeolusAudioProcessor::continueOnMainThread(double milliseconds)
 {
     _engine.continueReverbIR(milliseconds);
     aeolus::EngineGlobal::getInstance()->continueUpdatingStops(milliseconds);
+}
+
+void AeolusAudioProcessor::finishOnMainThread()
+{
+    _engine.continueReverbIR(std::numeric_limits<double>::max());
+    aeolus::EngineGlobal::getInstance()->updateStops(aeolus::SAMPLE_RATE_F);
 }
 
 bool AeolusAudioProcessor::needsMainThread() const noexcept
@@ -417,6 +427,17 @@ void AeolusAudioProcessor::setStateInformation(const void* data, int sizeInBytes
     }
 
     _engine.setPersistentState(state);
+
+    if (!_prepared)
+        return; // prepareToPlay() does the rest
+
+    // A render may start at once and not wait for the main thread. While audio runs, that would take too long.
+    if (_blockCount == _blockCountWhenPrepared)
+        finishOnMainThread();
+
+    // Makes the wrapper ask the host for the main thread now, and not only after the next block.
+    if (needsMainThread())
+        updateHostDisplay(ChangeDetails{}.withParameterInfoChanged(true));
 }
 
 //==============================================================================

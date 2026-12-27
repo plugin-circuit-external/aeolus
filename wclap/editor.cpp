@@ -29,6 +29,7 @@ struct App : private juce::MidiKeyboardState::Listener
     App()
     {
         keyboard.addListener (this);
+        processor.getEngine().onCommand = [this] (aeolus::Engine::Command command, int index, bool done) { sendCommand (command, index, done); };
         bridge.onPluginFrame = [this] (juce::uint8 type, const juce::uint8* payload, size_t size) { receiveFrame (type, payload, size); };
         bridge.onRemoteState = [this]
         {
@@ -94,6 +95,19 @@ struct App : private juce::MidiKeyboardState::Listener
     double pixelRatio = 1.0;
 
 private:
+    /** The module does the same with what it has. What this page makes of it is only shown until the answer comes. */
+    void sendCommand (aeolus::Engine::Command command, int index, bool done)
+    {
+        if (! done)
+            return sendEdits(); // what was changed before it
+
+        const uint32_t words[] { page, ++number, (uint32_t) command, (uint32_t) index };
+        bridge.sendPluginFrame (aeolus_sync::kCommand, reinterpret_cast<const juce::uint8*> (words), sizeof (words));
+        known = aeolus_sync::read (processor);
+        latest.clear();
+        lastEdit = now;
+    }
+
     void sendEdits()
     {
         auto words = aeolus_sync::read (processor);

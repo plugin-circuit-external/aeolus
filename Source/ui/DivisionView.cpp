@@ -85,31 +85,14 @@ void DivisionView::cancelAllStops()
 {
     jassert(_division != nullptr);
 
-    for (int i = 0; i < _division->getStopsCount(); ++i) {
-        auto& stop = _division->getStopByIndex(i);
+    auto& engine = _division->getEngine();
 
-        auto* button = _stopButtons.getUnchecked(i);
-
-        stop.setEnabled(false);
-        button->update();
+    for (int i = 0; i < engine.getDivisionCount(); ++i) {
+        if (engine.getDivisionByIndex(i) == _division)
+            engine.perform(aeolus::Engine::Command::CancelStops, i);
     }
-}
 
-void DivisionView::cancelAllLinks()
-{
-    jassert(_division != nullptr);
-
-    _division->cancelAllLinks();
-
-    for (auto& button : _linkButtons)
-        button->setToggleState(false, dontSendNotification);
-}
-
-void DivisionView::cancelTremulant()
-{
-    jassert(_division != nullptr);
-
-    _division->setTremulantEnabled(false);
+    update();
 }
 
 constexpr int controlPanelWidth = 130;

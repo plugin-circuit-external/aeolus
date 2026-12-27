@@ -35,6 +35,8 @@
 
 #include "mts/libMTSClient.h"
 
+#include <functional>
+#include <limits>
 #include <optional>
 #include <vector>
 
@@ -369,6 +371,15 @@ public:
     Division* getDivisionByName(const juce::String& name);
 
     Sequencer* getSequencer() noexcept { return _sequencer.get(); }
+
+    /// What a button of the editor does to more than one stop.
+    enum class Command { RecallStep, CaptureStep, StepBackward, StepForward, CancelStops, CancelAll };
+
+    /// The index is the one of the step, or of the division for CancelStops.
+    void perform(Command command, int index = 0);
+
+    /// For an editor whose engine runs somewhere else: called before and after each command.
+    std::function<void(Command command, int index, bool done)> onCommand{};
 
     juce::var getPersistentState() const;
     void setPersistentState(const juce::var& state);

@@ -57,6 +57,8 @@ public:
     Sequencer() = delete;
     Sequencer(Engine& engine, int numSteps);
 
+    Engine& getEngine() noexcept { return _engine; }
+
     int getStepsCount() const noexcept { return (int)_steps.size(); }
     int getCurrentStep() const noexcept { return _currentStep; }
 

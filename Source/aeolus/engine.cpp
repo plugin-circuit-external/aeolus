@@ -603,16 +603,18 @@ void Engine::continueReverbIR(double milliseconds)
 
     const int num{ _selectedIR };
 
+    // Another one was chosen before the audio thread took the last one: it isn't wanted any more.
+    if (_loadedIR >= 0 && _loadedIR != num) {
+        if (const std::unique_ptr<dsp::Convolver> unwanted{ _nextConvolver.exchange(nullptr) })
+            _loadedIR = std::numeric_limits<int>::max();
+    }
+
     // Before the first prepareToPlay() there is nothing to replace.
     if (_loadedIR < 0 || _loadedIR == num) {
         _convolverInPreparation.reset();
         _irInPreparation = -1;
         return;
     }
-
-    // The audio thread has not taken the last one yet.
-    if (_nextConvolver.load() != nullptr)
-        return;
 
     const double end{ Time::getMillisecondCounterHiRes() + milliseconds };
 
@@ -639,6 +641,11 @@ void Engine::takeNextConvolver()
         return;
 
     std::unique_ptr<dsp::Convolver> next{ _nextConvolver.exchange(nullptr) };
+
+    // The main thread can take it back.
+    if (next == nullptr)
+        return;
+
     next->copyDryWet(*_convolver);
     _convolver.swap(next);
     _reverbTailCounter = _convolver->length();
@@ -1256,6 +1263,48 @@ void Engine::processStopControlMessage()
         default:
             break;
     }
+}
+
+void Engine::perform(Command command, int index)
+{
+    if (onCommand)
+        onCommand(command, index, false);
+
+    auto cancelStops = [](Division& division) {
+        for (int i = 0; i < division.getStopsCount(); ++i)
+            division.getStopByIndex(i).setEnabled(false);
+    };
+
+    switch (command) {
+        case Command::RecallStep:
+            if (isPositiveAndBelow(index, _sequencer->getStepsCount()))
+                _sequencer->setStep(index, false); // Do not capture current state
+            break;
+        case Command::CaptureStep:
+            if (isPositiveAndBelow(index, _sequencer->getStepsCount()))
+                _sequencer->captureStateToStep(index);
+            break;
+        case Command::StepBackward:
+            _sequencer->stepBackward();
+            break;
+        case Command::StepForward:
+            _sequencer->stepForward();
+            break;
+        case Command::CancelStops:
+            if (isPositiveAndBelow(index, _divisions.size()))
+                cancelStops(*_divisions[index]);
+            break;
+        case Command::CancelAll:
+            for (auto* division : _divisions) {
+                cancelStops(*division);
+                division->cancelAllLinks();
+                division->setTremulantEnabled(false);
+            }
+            break;
+    }
+
+    if (onCommand)
+        onCommand(command, index, true);
 }
 
 bool Engine::isKeySwitchForward(int key) const

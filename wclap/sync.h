@@ -7,6 +7,8 @@
         registration  module -> UI   u32 page and u32 number of the last edits that are in it, then all words
         live          module -> UI   load, voices, levels and held keys, see Live
         panic         UI -> module   ends all sound
+        command       UI -> module   a button that changes more than one stop (aeolus::Engine::Command): u32 page, u32 number, u32 command, u32 index.
+                                     The module does it itself, so that it can't mix with what the page doesn't know yet
 
     The registration is all that isn't a parameter, as 32-bit words: channels of the organ, response, step, tuning and scale of the editor, then
     channels, tremulant, couplers and stops of each division, and then the same (without the channels) for each step of the sequencer.
@@ -28,7 +30,8 @@ enum Frame : uint8_t
     kEdits = juce::webclap::protocol::firstPluginType,
     kRegistration,
     kLive,
-    kPanic
+    kPanic,
+    kCommand
 };
 
 enum Word
