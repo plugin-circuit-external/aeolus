@@ -1,5 +1,5 @@
 title = "Aeolus"
-description = "Pipe organ with 54 stops on three manuals and pedal, made of computed pipes, with a sequencer for registrations and ten room responses. The Cornet, the Spitz Flute and three ranks of the Mixtures are our own, not the original's. Needs a fast computer: many stops in a long room can drop out at 48 kHz, a few already do at 192 kHz"
+description = "Pipe organ with 54 stops on three manuals and pedal, made of computed pipes, with a sequencer for registrations and six room responses. The Cornet, the Spitz Flute and three ranks of the Mixtures are our own, not the original's. Needs a fast computer: many stops in a long room can drop out at 48 kHz, a few already do at 192 kHz"
 authors = ["Arthur Benilov"]
 license = "GPL-3.0-or-later"
 homepage = "https://github.com/Archie3d/aeolus_plugin"
@@ -8,7 +8,7 @@ check_state = "wclap/check-state.bin"
 [upstream]
 repository = "https://github.com/Archie3d/aeolus_plugin"
 commit = "1d18ce8eb64974b2744e0a3adde87fc3590ef3ed"
-changes = "Built for WebAssembly, with the editor as a separate web module, own computed ranks for the Cornet, the Spitz Flute and three ranks of the Mixtures, own icons, a newly written FFT, envelope, ring buffer and aligned memory, pipes and reverbs generated outside of the audio thread, tuning saved in the state, and without custom organs and MTS-ESP."
+changes = "Built for WebAssembly, with the editor as a separate web module, own computed ranks for the Cornet, the Spitz Flute and three ranks of the Mixtures, own icons, a newly written FFT, envelope, ring buffer and aligned memory, pipes and reverbs generated outside of the audio thread, tuning saved in the state, and without custom organs, MTS-ESP and four of the ten room responses."
 
 [[component]]
 name = "Aeolus: additive synthesis"
@@ -42,7 +42,7 @@ name = "OpenAIR impulse responses"
 kind = "samples"
 license = "CC-BY-4.0"
 url = "https://openair.hosted.york.ac.uk/"
-copyright = ["Adam Townsell", "Matt Rogalsky", "M. Gorzel", "G. Kearney", "A. Foteinou", "S. Hoare", "S. Shelley", "Damian T. Murphy", "Oliver McIntyre", "Benjamin Tsui", "Elizabeth Wilson", "Audiolab, University of York", "www.openairlib.net"]
+copyright = ["Adam Townsell", "Damian T. Murphy", "Oliver McIntyre", "Benjamin Tsui", "Elizabeth Wilson", "Audiolab, University of York", "www.openairlib.net"]
 note = "changed: cut, and converted to 44.1 kHz and 16 bit"
 paths = ["Resources/irs"]
 notice = ["wclap/licenses/open-air.txt"]

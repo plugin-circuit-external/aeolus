@@ -82,6 +82,7 @@ public:
      */
     struct IR
     {
+        int number; // In saved states: the original's position, as some of its responses are left out
         juce::String name;
         const char* data;
         size_t size;
@@ -103,6 +104,16 @@ public:
     Rankwave* getStopByName(const juce::String& name);
 
     const std::vector<IR>& getIRs() const noexcept { return _irs; }
+
+    /// The position of a saved response, the first one's if it is left out.
+    int getIRWithNumber(int number) const noexcept
+    {
+        for (size_t i = 0; i < _irs.size(); ++i)
+            if (_irs[i].number == number)
+                return (int)i;
+        return 0;
+    }
+
     int getLongestIRLength() const noexcept { return _longestIRLength; }
 
     /**

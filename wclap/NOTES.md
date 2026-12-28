@@ -38,6 +38,8 @@ Everything else sounds as in the original, except for these faults that are repa
 - **States**: the numbers in them are limited, and what is nested too deep is refused. Tuning, scale and the size of the editor are saved in the state, too. The
   original keeps them in a file of settings only, and ignores them in a state.
 - **Editor**: it shows the response and the MIDI channels after a state was loaded, tells the host about changes by mouse wheel, and only repaints what changed.
+- **Rooms**: Lady Chapel, Elveden Hall, R1 Nuclear Reactor Hall and Sports Centre are left out, as OpenAIR's older pages had stricter terms for them. The other six keep
+  their numbers in saved states; a state with one of the four gets the first room, York Guildhall Council Chamber.
 - `wclap/aeolus` replaces `fft`, `adsrenv`, `ringbuffer` and `memory`, which were taken from web pages without a licence. They are written new, for the same
   interface, from the known methods. `worker` never starts a thread.
 

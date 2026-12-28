@@ -324,6 +324,7 @@ void EngineGlobal::loadIRs()
     constexpr bool zeroDelay{ true };
 
     _irs.push_back({
+        0,
         "York Guildhall Council Chamber",
         BinaryData::york_council_chamber_wav,
         BinaryData::york_council_chamber_wavSize,
@@ -334,6 +335,7 @@ void EngineGlobal::loadIRs()
     });
 
     _irs.push_back({
+        1,
         "St Laurentius, Molenbeek",
         BinaryData::st_laurentius_molenbeek_wav,
         BinaryData::st_laurentius_molenbeek_wavSize,
@@ -344,6 +346,7 @@ void EngineGlobal::loadIRs()
     });
 
     _irs.push_back({
+        2,
         "St Andrew's Church",
         BinaryData::st_andrews_church_wav,
         BinaryData::st_andrews_church_wavSize,
@@ -354,6 +357,7 @@ void EngineGlobal::loadIRs()
     });
 
     _irs.push_back({
+        3,
         "St George's Episcopal Church",
         BinaryData::st_georges_far_wav,
         BinaryData::st_georges_far_wavSize,
@@ -364,16 +368,7 @@ void EngineGlobal::loadIRs()
     });
 
     _irs.push_back({
-        "Lady Chapel, St Albans Cathedral",
-        BinaryData::lady_chapel_stalbans_wav,
-        BinaryData::lady_chapel_stalbans_wavSize,
-        1.0f,
-        zeroDelay,
-        zeroDelay ? 0 : 385,
-        {}
-    });
-
-    _irs.push_back({
+        5,
         "1st Baptist Church, Nashville",
         BinaryData::_1st_baptist_nashville_balcony_wav,
         BinaryData::_1st_baptist_nashville_balcony_wavSize,
@@ -384,36 +379,7 @@ void EngineGlobal::loadIRs()
     });
 
     _irs.push_back({
-        "Elveden Hall, Suffolk",
-        BinaryData::elveden_hall_suffolk_england_wav,
-        BinaryData::elveden_hall_suffolk_england_wavSize,
-        0.1f,
-        false,  // This one is delayed on purpose
-        0,      // 28
-        {}
-    });
-
-    _irs.push_back({
-        "R1 Nuclear Reactor Hall",
-        BinaryData::r1_nuclear_reactor_hall_wav,
-        BinaryData::r1_nuclear_reactor_hall_wavSize,
-        0.4f,
-        zeroDelay,
-        zeroDelay ? 0 : 1995,
-        {}
-    });
-
-    _irs.push_back({
-        "Sports Centre, University of York",
-        BinaryData::york_uni_sportscentre_wav,
-        BinaryData::york_uni_sportscentre_wavSize,
-        0.4f,
-        zeroDelay,
-        zeroDelay ? 0 : 1309,
-        {}
-    });
-
-    _irs.push_back({
+        9,
         "York Minster",
         BinaryData::york_minster_wav,
         BinaryData::york_minster_wavSize,
@@ -930,8 +896,7 @@ var Engine::getPersistentState() const
     obj->setProperty("midi_swell_channels_mask", getMIDISwellChannelsMask());
 
     // Save the IR.
-    int irNum = _selectedIR;
-    obj->setProperty("ir", irNum);
+    obj->setProperty("ir", EngineGlobal::getInstance()->getIRs()[_selectedIR].number);
 
     // Save divisions.
     Array<var> divisions;
@@ -972,7 +937,7 @@ void Engine::setPersistentState(const var& state)
         }
 
         // Restore the IR
-        postReverbIR(obj->getProperty("ir"));
+        postReverbIR(EngineGlobal::getInstance()->getIRWithNumber(obj->getProperty("ir")));
 
         // Restore the sequencer
         _sequencer->setPersistentState(obj->getProperty("sequencer"));
